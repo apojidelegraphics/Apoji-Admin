@@ -176,6 +176,14 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.5.0
+
+- **Agent Settings** (was Agent prompts): every agent, the classic models too, has a Look & access card above its prompt. You can set its color or gradient, tagline, tier, free chats, who sees it and its BETA label. Nexus and Test Run follow within a minute or two.
+- **Axiom's page** gets the same look settings for Axiom (color or gradient, tagline, BETA label). Who can use Axiom stays in its own controls.
+- **API usage:** Solis and Solis pictures have their own model pickers. Pictures only list models that make images. With Pro and Max, Solis makes pictures on the Nexus key with that model.
+- Release plans marked done or released no longer say they're late; they show when they were done.
+- Needs `supabase/apoji-admin-3.5.sql` (run it in the Nexus project, after apoji-admin-3.4.2.sql).
+
 ## 3.4.2
 
 - **Model settings** (Agent prompts page): set each agent's tier, how many free-key chats people get, who sees it (everyone, beta testers, admins, only the Owner, or nobody) and its BETA label, the way the Axiom page works for Axiom. Nexus on Mac, Windows and N28C, and Test Run, follow it within a minute or two. Needs the Owner, a high-admin editor, or the new "Model settings" access.

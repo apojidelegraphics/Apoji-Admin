@@ -304,36 +304,40 @@
     if (A.tab !== 'freeapi') return;
     const main = $('main'), h1 = main.querySelector('h1'); if (h1) h1.innerHTML = h1.innerHTML.replace('Free API usage', 'API usage');
     const intro = main.querySelector('h1 + p');
-    if (intro) intro.textContent = 'Every outside service the apps use: the Paragon & Axiom key, Nexus speech (Groq), Test Run and the free Nexus key (OpenRouter), and the server functions behind them. Daily numbers reset at midnight UTC.';
+    if (intro) intro.textContent = 'Every outside service the apps use: the Paragon, Solis & Axiom key, Nexus speech (Groq), Test Run and the free Nexus key (OpenRouter), and the server functions behind them. Daily numbers reset at midnight UTC.';
     const host = document.createElement('div'); host.id = 'apiMore'; (intro || h1)?.after(host);
     host.innerHTML = '<div class="card"><span class="spinner"></span></div>';
     const [{ data: pu, error: pe }, { data: pm }] = await Promise.all([sb.rpc('admin_premium_usage'), sb.from('admin_settings').select('value,updated_at').eq('key', 'premium_models').maybeSingle()]);
     if (A.tab !== 'freeapi') return;
     const canEdit = A.owner || (A.level === 'high-admin' && !A.viewer);
     const models = pm?.value || {}, today = pu?.today || {}, dd = pu?.days || [], dmax = Math.max(1, ...dd.map(d => +d.tasks || 0));
-    host.innerHTML = `<div class="card api-premium"><div class="row"><h3 style="margin:0">Paragon & Axiom key</h3><span class="sp"></span><span class="pill ${pe ? '' : 'p-approved'}">${pe ? 'NOT SET UP' : 'ON'}</span></div>
-        <p class="muted">Pro plans get 10 Paragon tasks a day and Max plans get 25; Axiom runs on it for the people allowed on the Axiom page. The key itself is a Supabase secret (PREMIUM_API_KEY) used only by the premium-chat function.</p>
+    host.innerHTML = `<div class="card api-premium"><div class="row"><h3 style="margin:0">Paragon, Solis & Axiom key</h3><span class="sp"></span><span class="pill ${pe ? '' : 'p-approved'}">${pe ? 'NOT SET UP' : 'ON'}</span></div>
+        <p class="muted">Pro plans get 10 Paragon tasks a day and Max plans get 25 (Solis uses the same tasks, and its pictures run on it too); Axiom runs on it for the people allowed on the Axiom page. The key itself is a Supabase secret (PREMIUM_API_KEY) used only by the premium-chat function.</p>
         ${pe ? `<p class="muted">${esc(/admin_premium_usage|PGRST20|42883/.test(pe.message) ? 'Run supabase/nexus-v3.11.sql (Nexus repo) to turn this on.' : pe.message)}</p>` : `<div class="stats4 mx-stats"><div class="stat"><b>${today.tasks || 0}</b><span>tasks today</span></div><div class="stat"><b>${today.calls || 0}</b><span>model calls today</span></div><div class="stat"><b>${today.people || 0}</b><span>people today</span></div><div class="stat"><b>${(pu.by_agent || {}).axiom || 0}</b><span>Axiom tasks today</span></div></div>
           ${dd.length ? `<div class="tr-days">${dd.map(d => `<i style="height:${Math.round((+d.tasks || 0) / dmax * 100)}%" title="${esc(d.day)}: ${d.tasks} tasks, ${d.calls} calls"></i>`).join('')}</div><p class="muted" style="margin-top:4px">Tasks per day, last 2 weeks</p>` : ''}
           ${(pu.top || []).length ? `<table class="cards"><tr><th>Most today</th><th>Tasks</th><th>Calls</th></tr>${pu.top.map(t => `<tr><td>${esc(t.email)}</td><td>${t.tasks}</td><td>${t.calls}</td></tr>`).join('')}</table>` : ''}`}
         <h3 class="api-sub">Models it runs</h3>
         <div class="acct-grid mx-form"><label>Paragon</label><input class="field" id="pmP" list="orModels" value="${esc(models.paragon || '')}" placeholder="anthropic/claude-sonnet-4.5 (the default)" ${canEdit ? '' : 'disabled'}>
-          <label>Axiom</label><input class="field" id="pmA" list="orModels" value="${esc(models.axiom || '')}" placeholder="anthropic/claude-opus-4.1 (the default)" ${canEdit ? '' : 'disabled'}></div><datalist id="orModels"></datalist>
+          <label>Solis</label><input class="field" id="pmS" list="orModels" value="${esc(models.solis || '')}" placeholder="the same as Paragon (the default)" ${canEdit ? '' : 'disabled'}>
+          <label>Solis pictures</label><input class="field" id="pmSI" list="orImgModels" value="${esc(models.solis_image || '')}" placeholder="google/gemini-3.1-flash-image (the default)" ${canEdit ? '' : 'disabled'}>
+          <label>Axiom</label><input class="field" id="pmA" list="orModels" value="${esc(models.axiom || '')}" placeholder="anthropic/claude-opus-4.1 (the default)" ${canEdit ? '' : 'disabled'}></div><datalist id="orModels"></datalist><datalist id="orImgModels"></datalist>
         <div class="row" style="margin-top:10px"><span class="muted" id="pmNote">${pm?.updated_at ? 'Changed ' + ago(pm.updated_at) + '. ' : ''}Any OpenRouter model id. Apps pick up a change within a minute; leave it empty for the default.</span><span class="sp"></span>${canEdit ? '<button class="btn" id="pmTest">Check</button><button class="btn primary" id="pmSave">Save</button>' : '<span class="muted">Only the Owner and high-admin editors can change these.</span>'}</div>
         <div id="pmInfo"></div></div>
       <div class="card"><div class="row"><h3 style="margin:0">Server functions</h3><span class="sp"></span><button class="btn sm" id="fnCheck">Check them all</button></div>
         <p class="muted">Every Supabase Edge Function the apps call, what it does and which secret it needs.</p>
         <table class="cards api-fns"><tr><th>Function</th><th>What it does</th><th>Needs</th><th>Status</th></tr>${FNS.map(f => `<tr><td><b class="mono">${esc(f.name)}</b><div class="muted">${esc(f.project)}</div></td><td>${esc(f.what)}</td><td class="muted">${esc(f.secret || '—')}</td><td data-fn="${esc(f.name)}"><span class="muted">—</span></td></tr>`).join('')}</table></div>`;
     NX.labelTables?.();
-    fetch('https://openrouter.ai/api/v1/models').then(r => r.json()).then(j => { const dl = $('orModels'); if (!dl) return; NX.orModels = j.data || []; dl.innerHTML = NX.orModels.filter(m => !/:free$/.test(m.id)).slice(0, 400).map(m => `<option value="${esc(m.id)}">${esc(m.name || '')}</option>`).join(''); }).catch(() => {});
+    fetch('https://openrouter.ai/api/v1/models').then(r => r.json()).then(j => { const dl = $('orModels'); if (!dl) return; NX.orModels = j.data || []; dl.innerHTML = NX.orModels.filter(m => !/:free$/.test(m.id)).slice(0, 400).map(m => `<option value="${esc(m.id)}">${esc(m.name || '')}</option>`).join('');
+      // 3.5.0: models that make pictures (for Solis's LuminaRender)
+      const il = $('orImgModels'); if (il) il.innerHTML = NX.orModels.filter(m => (m.architecture?.output_modalities || []).includes('image')).map(m => `<option value="${esc(m.id)}">${esc(m.name || '')}</option>`).join(''); }).catch(() => {});
     host.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.id === 'pmSave' || b.id === 'pmTest') {
-        const v = { paragon: $('pmP').value.trim(), axiom: $('pmA').value.trim() };
+        const v = { paragon: $('pmP').value.trim(), solis: $('pmS').value.trim(), solis_image: $('pmSI').value.trim(), axiom: $('pmA').value.trim() };
         const bad = Object.values(v).find(x => x && !/^[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._:-]*$/i.test(x));
         if (bad) return toast(`“${bad}” doesn’t look like a model id (like anthropic/claude-sonnet-4.5).`, true);
         const known = NX.orModels?.length ? Object.fromEntries(NX.orModels.map(m => [m.id, m])) : null;
-        $('pmInfo').innerHTML = Object.entries(v).filter(([, id]) => id).map(([k, id]) => { const m = known?.[id]; return `<div class="row mx-oc"><b>${cap(k)}</b><span class="mono">${esc(id)}</span>${known ? (m ? `<span class="muted">${esc(m.name)} · ${m.context_length ? Math.round(m.context_length / 1000) + 'k context · ' : ''}$${(+m.pricing?.prompt * 1e6 || 0).toFixed(2)} in / $${(+m.pricing?.completion * 1e6 || 0).toFixed(2)} out per million tokens</span>` : '<span class="err">Not on OpenRouter</span>') : ''}</div>`; }).join('');
+        $('pmInfo').innerHTML = Object.entries(v).filter(([, id]) => id).map(([k, id]) => { const m = known?.[id]; return `<div class="row mx-oc"><b>${({ solis_image: 'Solis pictures' })[k] || cap(k)}</b><span class="mono">${esc(id)}</span>${known ? (m ? `<span class="muted">${esc(m.name)} · ${m.context_length ? Math.round(m.context_length / 1000) + 'k context · ' : ''}$${(+m.pricing?.prompt * 1e6 || 0).toFixed(2)} in / $${(+m.pricing?.completion * 1e6 || 0).toFixed(2)} out per million tokens</span>` : '<span class="err">Not on OpenRouter</span>') : ''}</div>`; }).join('');
         if (b.id === 'pmTest') return;
         if (known && Object.values(v).some(id => id && !known[id]) && !confirm('One of these isn’t on OpenRouter’s list. Save anyway?')) return;
         const { error } = await sb.from('admin_settings').upsert({ key: 'premium_models', value: v, updated_by: A.user?.id, updated_at: new Date().toISOString() });
@@ -361,7 +365,7 @@
   const NEXUS = NX.SB_URL || 'https://yzbnxpkuhlxsuwzbjifx.supabase.co', NKEY = 'sb_publishable_LY-EZORCvEQqW6AeQC5a8w_Z7wmeyjn';
   const STORE = 'https://yuergfrpfhtcxjkcgjrx.supabase.co', SKEY = 'sb_publishable_tX9wZpRsI3fAlthnz4lQKA_yVdY7768';
   const FNS = [
-    { name: 'premium-chat', project: 'Nexus', what: 'Paragon & Axiom on Apoji’s key for Pro and Max plans', secret: 'PREMIUM_API_KEY', base: NEXUS, key: NKEY, method: 'GET', path: '/status' },
+    { name: 'premium-chat', project: 'Nexus', what: 'Paragon, Solis (and its pictures) & Axiom on Apoji’s key for Pro and Max plans', secret: 'PREMIUM_API_KEY', base: NEXUS, key: NKEY, method: 'GET', path: '/status' },
     { name: 'try-chat', project: 'Nexus', what: 'Test Run answers, web search and page reading on the free key', secret: '— (reads the free key)', base: NEXUS, key: NKEY },
     { name: 'nexus-stt', project: 'Nexus', what: 'Nexus speech (Groq Whisper) for dictation', secret: 'GROQ_API_KEY', base: NEXUS, key: NKEY },
     { name: 'admin-users', project: 'Nexus', what: 'Editing and making accounts from Apoji Admin', secret: '— (service role)', base: NEXUS, key: NKEY },

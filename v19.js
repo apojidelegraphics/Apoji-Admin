@@ -15,12 +15,12 @@
   P.prompts = async () => {
     const { data: r, error } = await sb.rpc('admin_prompts');
     if (A.tab !== 'prompts') return;
-    if (error || r?.success === false) return NX.main(`<h1>✍ Agent prompts</h1><div class="card ${error ? 'err' : ''}">${esc(error ? sqlMsg(error.message) : 'Only the Owner and the prompt editors the Owner picks can see and change agent prompts.')}</div>`);
+    if (error || r?.success === false) return NX.main(`<h1>✍ Agent Settings</h1><div class="card ${error ? 'err' : ''}">${esc(error ? sqlMsg(error.message) : 'Only the Owner and the prompt editors the Owner picks can see and change agent prompts.')}</div>`);
     const list = r.prompts || [];
     if (!PR.sel || !list.some(p => p.name === PR.sel)) PR.sel = list[0]?.name || null;
     const cur = list.find(p => p.name === PR.sel), draft = PR.draft[PR.sel] ?? cur?.prompt ?? '';
     const feats = Array.isArray(cur?.features) ? cur.features.join(', ') : '';
-    NX.main(`<h1>✍ Agent prompts</h1><p>Change how each agent thinks and talks. Nexus apps pick up a saved prompt within 10 minutes. Every change is kept, so you can go back.</p>
+    NX.main(`<h1>✍ Agent Settings</h1><p>Everything about each agent: how it looks, who gets it and how it thinks and talks. Nexus apps pick up a saved prompt within 10 minutes. Every change is kept, so you can go back.</p>
       <div class="banner">ℹ️ <span>These prompts reach every copy of Nexus (that's how the agents run), so they aren't secret: this page controls who can change them. Axiom's prompt is private and lives on the <a href="#axiom">Axiom page</a>.</span></div>
       <div class="notes"><aside>${list.map(p => `<button class="nitem ${p.name === PR.sel ? 'on' : ''}" data-pr="${esc(p.name)}"><b>${esc(p.name.replace(/^Nexus 28 /, "Nexus '28 "))}</b><span class="muted">${(p.prompt || '').length.toLocaleString()} chars · ${ago(p.updated_at)}${PR.draft[p.name] != null && PR.draft[p.name] !== p.prompt ? ' · <b class="ok">edited</b>' : ''}</span></button>`).join('')}
         ${r.axiom ? '<button class="nitem" data-go="axiom"><b>🔺 Nexus \'28 Axiom</b><span class="muted">private · on the Axiom page</span></button>' : ''}</aside>

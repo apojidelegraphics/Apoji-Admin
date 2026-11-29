@@ -4,7 +4,7 @@ const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const pkg = JSON.parse(R('package.json')), v = R('v34.js'), admin = R('admin.js');
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓ ' + name); };
 ok('version 3.4.x everywhere, loaded and cached', () => {
-  assert.ok(/^3\.4\.\d+$/.test(pkg.version)); assert.ok(admin.includes(`VERSION: '${pkg.version}'`) && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('README.md').includes('## 3.4.0') && R('README.md').includes('## ' + pkg.version));
+  assert.ok(/^3\.(4\.\d+|[5-9]\.\d+)$/.test(pkg.version)); assert.ok(admin.includes(`VERSION: '${pkg.version}'`) && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('README.md').includes('## 3.4.0') && R('README.md').includes('## ' + pkg.version));
   assert.ok(R('index.html').includes('<script src="v34.js"></script>') && R('sw.js').includes("'./v34.js'") && pkg.build.files.includes('v3*.js'));
 });
 ok('Session replays page in INSIGHTS: filters, summary, player', () => {

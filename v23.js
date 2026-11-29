@@ -276,7 +276,7 @@
       { id: 'ship', label: '6 · Ship', sub: 'Push lessons, prompts, flags', color: '#9be37b', children: [
         leaf('p-push', '🚀 Push lessons: admins → beta → everyone', { step: 'ship' }),
         ...(pushLeaves.length ? [{ id: 'p-pushes', label: `🚀 Pushes (${pushes.length})`, collapsed: true, step: 'ship', children: pushLeaves }] : []),
-        leaf('p-prompts', '✍ Agent prompts', { go: 'prompts' }), leaf('p-flags', '⚑ Feature flags: admins → beta → everyone', { go: 'flags' }), leaf('p-jsonl', '⬇ Export for fine-tuning (JSONL)', { step: 'store' })] }];
+        leaf('p-prompts', '✍ Agent Settings', { go: 'prompts' }), leaf('p-flags', '⚑ Feature flags: admins → beta → everyone', { go: 'flags' }), leaf('p-jsonl', '⬇ Export for fine-tuning (JSONL)', { step: 'store' })] }];
     STEPS.forEach((s, i) => { s.open = true; s.step = s.id; s.side = i < 3 ? 'right' : 'left'; s.collapsed = A.trFold?.[s.id] ?? s.id === 'clean'; });
     NX.main(`<h1>🧠 Training</h1><p>Beta testers share their chats (personal details stripped) to help train Nexus models; anyone else can opt in. You review the best examples and approve them as <b>lessons</b>: every agent (desktop and Test Run) looks up matching lessons and rules before it answers.</p>
       <div class="card mm-tree"><div class="mm-tools"><button class="btn sm ${A.trMode === 'graph' ? '' : 'on'}" data-tmode="tree" title="Mind map (Notion-style)">🌳 Tree</button><button class="btn sm ${A.trMode === 'graph' ? 'on' : ''}" data-tmode="graph" title="Graph (Obsidian-style)">◉ Graph</button></div><div id="trTree"></div><p class="muted mm-hint">Click a step to see what you can do there · its ○ folds it · drag to move, scroll to zoom</p></div>

@@ -7,13 +7,12 @@ ok('loaded after v34.js and cached', () => {
   const ix = R('index.html'); assert.ok(ix.indexOf('src="v342.js"') > ix.indexOf('src="v34.js"')); assert.ok(R('sw.js').includes("'./v342.js'"));
   new vm.Script(v); assert.ok(R('README.md').includes('## 3.4.2'));
 });
-ok('Model settings: tier, free chats, who sees it, BETA label; Axiom stays on its own page', () => {
-  for (const k of ["sb.rpc('admin_agent_settings')", "'admin_agent_setting_set'", "'admin_agent_setting_reset'", "['solis', \"Nexus '28 Solis\", 'ultra'", 'data-f="stage"', 'data-f="beta"', 'href="#axiom"']) assert.ok(v.includes(k), k);
-  for (const k of ['create table if not exists public.agent_settings', 'agent_settings_read', "if a = 'axiom' then raise", "admin_has_perm('models'", 'try_agent_limit', "cfg->>'tier' = 'ultra'", "'models']))"]) assert.ok(sql.includes(k), k);
+ok('Model settings SQL (the editor moved into each agent in 3.5.0)', () => {
+  for (const k of ['create table if not exists public.agent_settings', 'agent_settings_read', "admin_has_perm('models'", 'try_agent_limit', "cfg->>'tier' = 'ultra'", "'models']))"]) assert.ok(sql.includes(k), k);
   assert.ok(R('v23.js').includes("models: ['◆ Model settings'"));
 });
 ok('Axiom page password: checked by the server, set by the Owner, separate from the chat passphrase', () => {
-  assert.ok(v.includes("sb.rpc('admin_axiom_lock_check'") && v.includes("sb.rpc('admin_axiom_lock_set'") && v.includes("sessionStorage.setItem('axUnlock'") && v.includes('isOwner()'));
+  assert.ok(v.includes("sb.rpc('admin_axiom_lock_check'") && v.includes("sb.rpc('admin_axiom_lock_set'") && v.includes("sessionStorage.setItem('axUnlock'") && v.includes('isOwner()') && v.includes('lockScreen(() => P.axiom(...a))'));
   assert.ok(sql.includes("extensions.crypt(coalesce(p_pass, ''), h) = h") && sql.includes("gen_salt('bf', 10)") && sql.includes('Only the Owner can set') && sql.includes("recent >= 8"));
   assert.ok(!/create policy[^;]*admin_axiom_lock\b/.test(sql), 'nobody can read the hash');
 });
