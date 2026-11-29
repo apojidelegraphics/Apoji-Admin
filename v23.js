@@ -22,7 +22,8 @@
     training: ['🧠 Training data', 'See and export the examples beta testers share'],
     roles: ['🛡 Admin roles', 'Give and take admin roles'],
     maintenance: ['🛠 Maintenance', 'Turn parts of Nexus off for everyone'],
-    flags: ['⚑ Feature flags', 'Move features between admins, beta testers and everyone']
+    flags: ['⚑ Feature flags', 'Move features between admins, beta testers and everyone'],
+    models: ['◆ Model settings', 'Change an agent\'s tier, free chat limit, who sees it and its BETA label']
   };
   NX.PERMS = PERMS;
   A.perms = { all: A.level === 'high-admin', approve: false, perms: [], pending: [] };

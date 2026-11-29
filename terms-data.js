@@ -7,6 +7,12 @@
   const TERMS = {
     version: '1.1',
     effective: '2026-11-26',
+    // 3.4.2: every version and what changed (newest first). Add a line here whenever VERSION goes up; Apoji Admin → Terms
+    // shows it and saves each version's text the first time an admin opens that page.
+    history: [
+      { version: '1.1', effective: '2026-11-26', changes: ['Added shared chat links: what is shared, who can see it and how to stop sharing.', 'Added anonymous usage replays (which screens and buttons, never what you type), and how to turn them off.'] },
+      { version: '1.0', effective: '2026-11-19', changes: ['First version of the Terms for Nexus \'28 (Mac, Windows, Test Run, N28C) and Apoji Admin.'] }
+    ],
     title: "Terms & Conditions — Nexus '28 and Apoji Admin",
     sections: [
       { id: 'about', title: '1. About these terms', body: [

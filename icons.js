@@ -133,6 +133,8 @@
     speak: '<circle cx="9" cy="9" r="3.5"/><path d="M2.5 20c.6-3.3 3.2-5.5 6.5-5.5s5.9 2.2 6.5 5.5M16.5 6c1 .8 1.5 1.9 1.5 3s-.5 2.2-1.5 3M19 3.5c1.6 1.4 2.5 3.3 2.5 5.5s-.9 4.1-2.5 5.5"/>',
     pause: '<circle cx="12" cy="12" r="8.5"/><path d="M10 8.8v6.4M14 8.8v6.4"/>',
     play: '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
+    book: '<path d="M12 6.5C10.2 5 7.6 4.5 4 4.5v13c3.6 0 6.2.5 8 2 1.8-1.5 4.4-2 8-2v-13c-3.6 0-6.2.5-8 2zM12 6.5v13"/>',
     question: '<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 16.8v.2"/>',
     scissors: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8 20 18.5M8.5 16 20 5.5"/>',
     hat: '<path d="M3 17.5c2.5 1.6 5.5 2.5 9 2.5s6.5-.9 9-2.5"/><path d="M6.5 17V8.5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2V17M6.5 13.5h11"/>',
@@ -163,7 +165,7 @@
     '🃏': 'cards', '☀': 'sun', '🌞': 'sun', '☼': 'sun', '☾': 'moon', '🌧': 'rain', '🌦': 'rain', '🌨': 'snow', '❄': 'snow', '⛈': 'storm', '🌤': 'partly', '⛅': 'partly', '☁': 'cloud', '🌫': 'fog', '🌡': 'thermo',
     '🕶': 'incognito', '📝': 'note', '📁': 'folder', '💡': 'bulb', '🏆': 'trophy', '🥇': 'medal', '🥈': 'medal', '🥉': 'medal', '🎖': 'medal', '📥': 'inbox', '📤': 'upload', '🎨': 'palette',
     '🔁': 'repeat', '🔄': 'repeat', '🎓': 'grad', '📴': 'phoneoff', '💸': 'money', '🙂': 'smile', '😊': 'smile', '🖼': 'image', '🧵': 'thread', '⚔': 'swords', '♿': 'access', '🗣': 'speak',
-    '🗨': 'chat', '⏸': 'pause', '❓': 'question', '✂': 'scissors', '🎩': 'hat', '🚪': 'door', '👀': 'eye', '♾': 'infinity', '💞': 'heart', '♥': 'heart', '❤': 'heart', '🐾': 'paw', '🧮': 'abacus',
+    '🗨': 'chat', '⏸': 'pause', '❓': 'question', 'ℹ': 'info', '📖': 'book', '📕': 'book', '📘': 'book', '📗': 'book', '📙': 'book', '✂': 'scissors', '🎩': 'hat', '🚪': 'door', '👀': 'eye', '♾': 'infinity', '💞': 'heart', '♥': 'heart', '❤': 'heart', '🐾': 'paw', '🧮': 'abacus',
     '✈': 'plane', '📰': 'news', '🎯': 'target', '🦅': 'eagle', '🔭': 'telescope', '📐': 'ruler', '⌛': 'hourglass', '✎': 'pencil', '📲': 'phone', '🏠': 'door', '🔖': 'pin', '📦': 'archive', '🎵': 'speaker', '🎶': 'speaker', '📞': 'phone', '⚗': 'flask',
     '▶': 'play', '✔': 'check', '☑': 'check', '✖': 'cross', '🎛': 'gear', '🧩': 'command', '🅰': 'medal', '🗒': 'note', '🧭': 'map',
     ...Object.fromEntries(Object.keys(DOT).map(k => [k, 'dot']))

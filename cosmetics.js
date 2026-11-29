@@ -303,7 +303,6 @@
 .nxp-av::after { z-index: 2; }
 .nxp-av > i:not(.nxp-crown):not(.nxp-pres) { position: absolute; pointer-events: none; }
 .nxp-ring, [class*="nxp-f-"]::after { --rw: 3px; }
-@keyframes nxpSpin { to { transform: rotate(360deg); } }
 @keyframes nxpSpinR { to { transform: rotate(-360deg); } }
 /* Neon: a flickering tube light */
 .nxp-f-neon::after { inset: -5px; border: 2.5px solid #7dffc4; box-shadow: 0 0 6px #3dffa0, 0 0 14px #3dffa0, inset 0 0 8px rgba(61,255,160,.7); animation: nxpFlick 4s steps(1) infinite; }
@@ -441,9 +440,9 @@
 .nxp-sw.nxp-pf-flame .nxp-pfg::after { height: 20px; bottom: -6px; background-size: 15px 20px, 11px 16px, 19px 11px; }
 /* Blossom */
 .nxp-pf-sakura .nxp-pfx { border: 2px solid #ffb7d5; box-shadow: 0 0 12px rgba(255,140,190,.5), inset 0 0 12px rgba(255,183,213,.18); }
-.nxp-pf-sakura .nxp-pfg::before, .nxp-pf-sakura .nxp-pfg::after { content: ''; position: absolute; width: 26px; height: 26px; background: radial-gradient(ellipse 6px 3.5px at 30% 40%, #ffc6dc 60%, transparent 64%), radial-gradient(ellipse 5px 3px at 70% 62%, #ff9ec7 60%, transparent 64%), radial-gradient(ellipse 4px 2.5px at 48% 82%, #ffd9e8 60%, transparent 64%); animation: nxpSway 3.4s ease-in-out infinite alternate; }
+.nxp-pf-sakura .nxp-pfg::before, .nxp-pf-sakura .nxp-pfg::after { content: ''; position: absolute; width: 26px; height: 26px; background: radial-gradient(ellipse 6px 3.5px at 30% 40%, #ffc6dc 60%, transparent 64%), radial-gradient(ellipse 5px 3px at 70% 62%, #ff9ec7 60%, transparent 64%), radial-gradient(ellipse 4px 2.5px at 48% 82%, #ffd9e8 60%, transparent 64%); animation: nxpSwayPf 3.4s ease-in-out infinite alternate; }
 .nxp-pf-sakura .nxp-pfg::before { top: -10px; left: -8px; } .nxp-pf-sakura .nxp-pfg::after { bottom: -10px; right: -8px; animation-delay: -1.7s; }
-@keyframes nxpSway { to { transform: rotate(22deg) translate(2px, 3px); } }
+@keyframes nxpSwayPf { to { transform: rotate(22deg) translate(2px, 3px); } }
 /* Aurora veil */
 .nxp-pf-aurora .nxp-pfx { border: 2px solid transparent; background: linear-gradient(120deg, #5dffb4, #5cc8ff, #8a7dff, #5dffb4) border-box; background-size: 300% 100%; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); animation: nxpHolo 6s linear infinite; }
 .nxp-pf-aurora .nxp-pfg { box-shadow: 0 0 18px rgba(93,255,180,.3), 0 0 32px rgba(138,125,255,.22); animation: nxpHue 9s linear infinite; }
@@ -493,8 +492,8 @@
 /* ===== 4.1.0 banners that move ===== */
 .nxp-b-rainglass { background: radial-gradient(1.2px 6px at 12% 20%, rgba(200,230,255,.7), transparent), radial-gradient(1px 5px at 37% 60%, rgba(200,230,255,.6), transparent), radial-gradient(1.4px 7px at 63% 30%, rgba(220,240,255,.7), transparent), radial-gradient(1px 5px at 86% 70%, rgba(200,230,255,.6), transparent), radial-gradient(3px 3px at 25% 75%, rgba(200,230,255,.5), transparent), radial-gradient(4px 4px at 72% 50%, rgba(200,230,255,.4), transparent), linear-gradient(170deg, #1b2a3c, #2d3f58 50%, #121b28); background-size: 100% 80px, 100% 80px, 100% 80px, 100% 80px, 100% 100%, 100% 100%, 100% 100%; animation: nxpRainGlass 2.4s linear infinite; }
 @keyframes nxpRainGlass { to { background-position: 0 80px, 0 80px, 0 80px, 0 80px, 0 0, 0 0, 0 0; } }
-.nxp-b-drift { background: radial-gradient(1px 1px at 10% 30%, #fff, transparent), radial-gradient(1.4px 1.4px at 30% 70%, #dfe, transparent), radial-gradient(1px 1px at 55% 25%, #fff, transparent), radial-gradient(1.6px 1.6px at 80% 60%, #cdf, transparent), radial-gradient(1px 1px at 90% 15%, #fff, transparent), linear-gradient(120deg, #050816, #14123a 60%, #2a0f3a); background-size: 160px 78px, 160px 78px, 160px 78px, 160px 78px, 160px 78px, 100% 100%; animation: nxpDrift 14s linear infinite; }
-@keyframes nxpDrift { to { background-position: -160px 0, -160px 0, -160px 0, -160px 0, -160px 0, 0 0; } }
+.nxp-b-drift { background: radial-gradient(1px 1px at 10% 30%, #fff, transparent), radial-gradient(1.4px 1.4px at 30% 70%, #dfe, transparent), radial-gradient(1px 1px at 55% 25%, #fff, transparent), radial-gradient(1.6px 1.6px at 80% 60%, #cdf, transparent), radial-gradient(1px 1px at 90% 15%, #fff, transparent), linear-gradient(120deg, #050816, #14123a 60%, #2a0f3a); background-size: 160px 78px, 160px 78px, 160px 78px, 160px 78px, 160px 78px, 100% 100%; animation: nxpDriftBg 14s linear infinite; }
+@keyframes nxpDriftBg { to { background-position: -160px 0, -160px 0, -160px 0, -160px 0, -160px 0, 0 0; } }
 .nxp-b-lava { background: radial-gradient(30% 60% at 20% 70%, #ff6a3d, transparent 70%), radial-gradient(25% 55% at 70% 30%, #ffb347, transparent 70%), radial-gradient(35% 70% at 50% 110%, #ff3d6e, transparent 70%), linear-gradient(160deg, #2a0710, #4a1020); background-size: 200% 200%, 200% 200%, 200% 200%, 100% 100%; animation: nxpLava 9s ease-in-out infinite alternate; }
 @keyframes nxpLava { 50% { background-position: 60% 30%, 30% 80%, 70% 40%, 0 0; } 100% { background-position: 100% 100%, 0% 60%, 20% 0%, 0 0; } }
 .nxp-b-synthsun { background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(18,6,30,.9) 5px 7px) 0 52% / 100% 48% no-repeat, radial-gradient(circle at 50% 95%, #ffd65c 0 14%, #ff4fa0 26%, transparent 40%), linear-gradient(180deg, #1a0533, #5a1460 60%, #ff4f9a); animation: nxpSynth 6s ease-in-out infinite alternate; }

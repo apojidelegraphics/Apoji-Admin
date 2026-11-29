@@ -176,6 +176,14 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.4.2
+
+- **Model settings** (Agent prompts page): set each agent's tier, how many free-key chats people get, who sees it (everyone, beta testers, admins, only the Owner, or nobody) and its BETA label, the way the Axiom page works for Axiom. Nexus on Mac, Windows and N28C, and Test Run, follow it within a minute or two. Needs the Owner, a high-admin editor, or the new "Model settings" access.
+- **Axiom page password:** the Owner sets it in My settings. Everyone types it to open the Axiom page (you stay in for 30 minutes on that device). It's separate from the team chat passphrase and is checked by the server.
+- **Terms history** (Terms page): every version, when it took effect, what changed, how many people accepted it and where, and the text of older versions.
+- Info icons instead of the info emoji; the free AI key meter starts green on the left.
+- Needs `supabase/apoji-admin-3.4.2.sql` (run it in the Nexus project).
+
 ## 3.4.1
 
 - Widget frames for every picture frame show in profiles and the shop list (shared cosmetics from Nexus '28 4.4.0).
