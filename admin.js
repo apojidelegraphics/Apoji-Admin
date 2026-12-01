@@ -77,6 +77,7 @@
     const r = document.documentElement.style;
     for (const k of ['--accent', '--rgb', '--bg', '--panel', '--panel2', '--text', '--muted', '--on-accent']) r.removeProperty(k);
     document.querySelector('meta[name="theme-color"]').content = '#0a0817';
+    window.apojiDesktop?.titleBar?.('#0a0817', '#e8e6f5');   // 3.5.1: Windows' minimize / maximize / close match the theme
   }
   function setThemeMode(m) { store.set('themeMode', m === 'admin' ? 'admin' : 'nexus'); if (m === 'admin') clearTheme(); else applyTheme(store.get('theme', null)); }
   function applyTheme(t) {
@@ -87,6 +88,7 @@
     r.setProperty('--accent', t.accent); r.setProperty('--rgb', /^\d{1,3},\d{1,3},\d{1,3}$/.test(t.rgb || '') ? t.rgb : '61,255,160'); r.setProperty('--bg', t.bg);
     for (const [k, v] of [['--panel', t.panel], ['--panel2', t.panel2], ['--text', t.text], ['--muted', t.muted], ['--on-accent', t.onAccent]]) if (HEX.test(v || '')) r.setProperty(k, v);
     document.querySelector('meta[name="theme-color"]').content = t.bg;
+    window.apojiDesktop?.titleBar?.(t.bg, HEX.test(t.text || '') ? t.text : '#e8e6f5');   // 3.5.1
     store.set('theme', t);
   }
   applyTheme(store.get('theme', null));
@@ -230,7 +232,7 @@
   // ---------- layout
   const HUB_LABEL = window.apojiDesktop ? (IS_WIN ? 'This PC' : 'This Mac') : 'Desktop hub';
   const TABS = [
-    ['', [['dashboard', '◎', 'Dashboard'], ['chat', '💬', 'Team chat', 'chat'], ['tasks', '✅', 'Tasks', 'tasks'], ['notes', '📓', 'Team notes']]],
+    ['', [['dashboard', '◎', 'Dashboard'], ['chat', '💬', 'Team chat', 'chat'], ['tasks', '✅', 'Tasks', 'tasks'], ['notes', '📓', 'Team notes'], ['files', '📁', 'Team Files']]],
     ['INBOX', [['access', '🔑', 'Access requests', 'access'], ['requests', '🧪', 'Beta requests', 'requests'], ['feedback', '📮', 'Feedback & bugs', 'feedback'], ['reports', '🚩', 'Reports', 'reports']]],
     ['PEOPLE & CONTENT', [['users', '👤', 'Users'], ['moderation', '🛡', 'Moderation'], ['profiles', '🖼', 'Profiles & frames'], ['perms', '🔐', 'Admin access', 'perms']]],
     ['APP CONTROL', [['flags', '⚑', 'Feature flags'], ['beta', 'β', 'Beta'], ['testing', '🧪', 'Testing'], ['prompts', '✍', 'Agent Settings'], ['announce', '📣', 'Announcements'], ['broadcast', '📡', 'Broadcasts'], ['maint', '🛠', 'Maintenance'], ['status', '🟢', 'Status page'], ['schedules', '⏰', 'Schedules']]],
@@ -464,7 +466,7 @@
   const NX = window.NX = { setThemeMode, themeMode, profiles: PROF, refreshProfile: id => { PROF.delete(id); wantProfile(id); },
     sb, $, esc, when, flushOutbox, ago, store, rpc, needSql, toast, notify, av, nameOf, colorOf, presence, presText, markSeen, appLive, repaintPresence, myStatus, PRES, adminById, applyTheme,
     main, labelTables, drawer, modal, ask, levelLabel, levelPill, closeOverlays, go, shell, paintHeader, updateTitle, on, emit, refreshCounts, savePrefs, loadAdmins, chime, start, SB_URL,
-    pages: {}, WIN: IS_WIN, pc, VERSION: '3.5.0',
+    pages: {}, WIN: IS_WIN, pc, VERSION: '3.5.1',
     A: { user: null, session: null, level: '', tab: 'dashboard', arg: null, admins: [], me: null, profile: {}, live: false, idle: false,
       counts: { chat: 0, requests: 0, feedback: 0, reports: 0, inbox: 0, tasks: 0, access: 0 },
       manage: false,

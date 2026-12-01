@@ -951,3 +951,14 @@ main > .card + .card { margin-top: 14px; }
 .as-col { gap: 6px; flex-wrap: nowrap; } .as-col input[type=color] { width: 38px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; flex: none; }
 .as-col input[type=color]:disabled { opacity: .4; cursor: default; } .as-col .field { flex: 1; min-width: 0; }
 .as-lim { gap: 8px; flex-wrap: nowrap; } .as-grid .as-lim .field { width: 120px; flex: none; } .as-lim .as-row { white-space: nowrap; }
+/* 3.5.1 Menu order */
+.as-olist { display: grid; gap: 6px; margin-top: 10px; }
+.as-orow { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.as-orow .as-n { width: 18px; color: var(--muted); font: 12px var(--mono, monospace); } .as-orow .sp { flex: 1; } .as-orow .as-dot { margin-right: 0; }
+/* 3.5.1 Team Files */
+.tf-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; } .tf-crumbs button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 2px 4px; font: inherit; } .tf-crumbs span { color: var(--muted); }
+.tf-list { display: grid; margin-top: 10px; border-top: 1px solid var(--line); }
+.tf-row { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border-bottom: 1px solid var(--line); background: none; border-left: 0; border-right: 0; border-top: 0; color: inherit; font: inherit; text-align: left; width: 100%; }
+.tf-row.folder, .tf-row.up { cursor: pointer; } .tf-row.folder:hover, .tf-row.up:hover { background: var(--panel2); }
+.tf-row b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .tf-row .sp { flex: 1; }
+.tf-ic { width: 20px; display: grid; place-items: center; color: var(--accent); flex: none; } .tf-ic .ico { width: 16px; height: 16px; }

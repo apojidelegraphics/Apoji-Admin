@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('apojiDesktop', {
   badge: n => ipcRenderer.send('badge', n),
+  titleBar: (color, symbol) => ipcRenderer.send('titlebar', { color, symbol }),   // 3.5.1 Windows: the window buttons follow the theme
   attention: () => ipcRenderer.send('attention'),
   version: () => ipcRenderer.invoke('version'),
   platform: process.platform,   // 2.0.4: 'darwin' or 'win32'

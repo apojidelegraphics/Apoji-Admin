@@ -1,0 +1,81 @@
+// Apoji Admin 3.5.1: Team Files (Supabase Edge Function "team-files"). Lets admins browse, search and download the
+// team's Dropbox folder from Apoji Admin. The Dropbox keys never leave this function: the page only gets file names
+// and short-lived (4-hour) download links.
+//   POST { action: 'list', path? }   → { ok, path, entries: [{ name, path, kind: 'folder'|'file', size, modified }] }
+//   POST { action: 'search', q }     → { ok, entries }
+//   POST { action: 'link', path }    → { ok, url }      (Dropbox temporary link)
+// Secrets (Supabase → Edge Functions → Secrets):
+//   DROPBOX_APP_KEY, DROPBOX_APP_SECRET   from your Dropbox app (dropbox.com/developers/apps → Create app → Scoped access,
+//                                         Full Dropbox; permissions files.metadata.read + files.content.read)
+//   DROPBOX_REFRESH_TOKEN                 made once with the app's OAuth flow (token_access_type=offline)
+//   DROPBOX_ROOT (optional)               the team folder, default "/Apoji Team Files". Nothing outside it is shown.
+// Deploy: supabase functions deploy team-files --no-verify-jwt   (it checks the sign-in itself: admins only)
+import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
+
+const URL_ = Deno.env.get('SUPABASE_URL')!, SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const KEY = Deno.env.get('DROPBOX_APP_KEY') || '', SECRET = Deno.env.get('DROPBOX_APP_SECRET') || '', REFRESH = Deno.env.get('DROPBOX_REFRESH_TOKEN') || '';
+const ROOT = ('/' + (Deno.env.get('DROPBOX_ROOT') || 'Apoji Team Files').replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '');
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+let token = { v: '', until: 0 };
+async function access() {
+  if (token.v && Date.now() < token.until - 60e3) return token.v;
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + btoa(`${KEY}:${SECRET}`) },
+    body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: REFRESH }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error('Dropbox didn\'t accept the app keys (' + (j.error_description || j.error || r.status) + ').');
+  token = { v: j.access_token, until: Date.now() + (+j.expires_in || 3600) * 1000 }; return token.v;
+}
+async function dbx(endpoint: string, body: unknown) {
+  const r = await fetch('https://api.dropboxapi.com/2/' + endpoint, { method: 'POST', headers: { Authorization: 'Bearer ' + await access(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const t = await r.text(); let j: any = {}; try { j = JSON.parse(t); } catch { j = { error_summary: t.slice(0, 200) }; }
+  if (!r.ok) throw new Error(/not_found/.test(j.error_summary || '') ? 'That folder or file isn\'t there any more.' : 'Dropbox: ' + (j.error_summary || r.status));
+  return j;
+}
+// a path inside the team folder only ("" = the team folder itself); no going up with ..
+function inside(p: unknown) {
+  const rel = String(p || '').replace(/\\/g, '/').split('/').filter(x => x && x !== '.').join('/');
+  if (rel.split('/').some(x => x === '..')) throw new Error('Bad path.');
+  return { full: rel ? `${ROOT}/${rel}` : ROOT, rel };
+}
+const relOf = (lower: string, display: string) => { const d = display || lower; return d.toLowerCase().startsWith(ROOT.toLowerCase()) ? d.slice(ROOT.length).replace(/^\/+/, '') : d.replace(/^\/+/, ''); };
+const entry = (e: any) => ({ name: e.name, path: relOf(e.path_lower, e.path_display), kind: e['.tag'] === 'folder' ? 'folder' : 'file', size: e.size || 0, modified: e.server_modified || e.client_modified || null });
+
+Deno.serve(async req => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405);
+  try {
+    const admin = createClient(URL_, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
+    const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    const { data: who } = await admin.auth.getUser(jwt);
+    if (!who?.user) return json({ ok: false, error: 'Sign in again.' }, 401);
+    const { data: role } = await admin.from('admin_roles').select('level').eq('user_id', who.user.id).maybeSingle();
+    if (!role) return json({ ok: false, error: 'Admins only.' }, 403);
+    if (!KEY || !SECRET || !REFRESH) return json({ ok: false, error: 'setup', message: 'Team Files isn\'t connected to Dropbox yet. Set DROPBOX_APP_KEY, DROPBOX_APP_SECRET and DROPBOX_REFRESH_TOKEN in Supabase → Edge Functions → Secrets.' });
+    const b = await req.json().catch(() => ({}));
+    if (b.action === 'list') {
+      const { full, rel } = inside(b.path);
+      let j = await dbx('files/list_folder', { path: full, recursive: false, limit: 500 }), all = [...j.entries];
+      while (j.has_more && all.length < 2000) { j = await dbx('files/list_folder/continue', { cursor: j.cursor }); all = all.concat(j.entries); }
+      const entries = all.filter((e: any) => e['.tag'] !== 'deleted' && e.name !== '.DS_Store' && e.name !== 'node_modules').map(entry)
+        .sort((x: any, y: any) => (x.kind === 'folder' ? 0 : 1) - (y.kind === 'folder' ? 0 : 1) || x.name.localeCompare(y.name));
+      return json({ ok: true, path: rel, entries });
+    }
+    if (b.action === 'search') {
+      const q = String(b.q || '').trim().slice(0, 100); if (q.length < 2) return json({ ok: true, entries: [] });
+      const j = await dbx('files/search_v2', { query: q, options: { path: ROOT || '', max_results: 60, file_status: 'active' } });
+      const entries = (j.matches || []).map((m: any) => m.metadata?.metadata).filter((e: any) => e && !/\/node_modules\//i.test(e.path_lower || '')).map(entry);
+      return json({ ok: true, entries });
+    }
+    if (b.action === 'link') {
+      const { full } = inside(b.path);
+      const j = await dbx('files/get_temporary_link', { path: full });
+      await admin.from('moderation_log').insert({ action: 'team_file_download', performed_by: who.user.id, details: { path: full.slice(0, 300) } });
+      return json({ ok: true, url: j.link, name: j.metadata?.name || '' });
+    }
+    return json({ ok: false, error: 'Unknown action.' }, 400);
+  } catch (e) {
+    return json({ ok: false, error: String((e as Error)?.message || e).slice(0, 300) }, 200);
+  }
+});

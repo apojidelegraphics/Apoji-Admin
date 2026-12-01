@@ -127,6 +127,44 @@
     else if (sec && !sel) { const host = document.createElement('div'); sec.prepend(host); }
   };
 
+  // 3.5.1 Menu order: where each agent sits in Nexus's agent menu (top to bottom). Needs nexus-v4.4.4.sql.
+  const ORDER0 = ['axiom', 'solis', 'paragon', 'neodela', 'lyte', 'flash'];
+  let orderDraft = null;
+  function orderNow() {
+    const rows = ST.rows || [], has = rows.filter(r => r.sort != null);
+    const base = ORDER0.map((id, i) => [id, (rows.find(r => r.agent === id)?.sort ?? 100 + i)]);
+    return has.length ? base.sort((a, b) => a[1] - b[1]).map(x => x[0]) : [...ORDER0];
+  }
+  function orderCard() {
+    const list = orderDraft || orderNow(), changed = !!orderDraft && orderDraft.join() !== orderNow().join();
+    return `<div class="card as-order" id="asOrder"><div class="row"><h3 style="margin:0;flex:1">Menu order</h3><small class="muted">how the agents are listed in Nexus, top to bottom</small></div>
+      <div class="as-olist">${list.map((id, i) => { const ag = CORE[id], l = lookOf(ag, rowFor(id)); return `<div class="as-orow"><span class="as-n">${i + 1}</span><span class="as-dot" style="background:${paint(l)}"></span><b>${esc(ag.name)}</b><span class="sp"></span>
+        <button class="btn sm ghost" data-ord="${id}" data-d="-1" ${i === 0 || !ST.can ? 'disabled' : ''} title="Move up">↑</button><button class="btn sm ghost" data-ord="${id}" data-d="1" ${i === list.length - 1 || !ST.can ? 'disabled' : ''} title="Move down">↓</button></div>`; }).join('')}</div>
+      ${ST.can ? `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-ordreset ${changed ? '' : 'disabled'}>Undo</button><button class="btn primary" data-ordsave ${changed ? '' : 'disabled'}>Save order</button></div>` : ''}
+      <p class="muted" style="margin:6px 0 0">Custom agents and New models stay under these; the classic models stay at the bottom.</p></div>`;
+  }
+  function mountOrder(host) {
+    host.innerHTML = orderCard();
+    host.onclick = async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.ord) { const l = [...(orderDraft || orderNow())], i = l.indexOf(b.dataset.ord), j = i + +b.dataset.d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; orderDraft = l; host.innerHTML = orderCard(); return; }
+      if (b.hasAttribute('data-ordreset')) { orderDraft = null; host.innerHTML = orderCard(); return; }
+      if (b.hasAttribute('data-ordsave')) {
+        b.disabled = true; const { error } = await sb.rpc('admin_agent_order_set', { p_order: orderDraft }); b.disabled = false;
+        if (error) return toast(/admin_agent_order_set|sort|42883|PGRST20/.test(error.message) ? 'Run nexus-v4.4.4.sql (Nexus repo) in the Nexus Supabase project first.' : msg(error.message), true);
+        orderDraft = null; await load(true); host.innerHTML = orderCard(); toast('Saved. Nexus shows the new order within a minute or two.');
+      }
+    };
+  }
+  const promptsBefore2 = P.prompts;
+  if (promptsBefore2) P.prompts = async (...a) => {
+    await promptsBefore2(...a);
+    if (A.tab !== 'prompts' || $('asOrder')) return;
+    const notes = $('main').querySelector('.notes'); if (!notes) return;
+    const host = document.createElement('div'); host.id = 'asOrderHost'; host.style.marginBottom = '14px'; notes.before(host);
+    await load(); if (host.isConnected) mountOrder(host);
+  };
+
   // Axiom page: Axiom's look (the access settings stay in Axiom's own controls)
   const axiomBefore = P.axiom;
   if (axiomBefore) P.axiom = async (...a) => {

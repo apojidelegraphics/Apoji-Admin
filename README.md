@@ -176,6 +176,20 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.5.1
+
+- **Team Files:** a new page (first group in the sidebar) for the Apoji Team Files folder in Dropbox. Browse folders, search, and download any file (a short-lived Dropbox link). Admins only; it can't reach anything outside the team folder. Needs the `team-files` Edge Function and its Dropbox secrets (see below).
+- **Menu order** on Agent Settings: move agents up and down for Nexus's agent menu (Mac, Windows and N28C follow). Needs `nexus-v4.4.4.sql`.
+- **Axiom escape notifications:** admins (and the people allowed to use Axiom) get a notification when he escapes containment and when he's captured (from `nexus-v4.4.4.sql`).
+- **Windows:** the title bar's minimize, maximize and close buttons follow your Apoji Admin theme.
+
+Team Files setup (once): create a Dropbox app (scoped, Full Dropbox or Team space) with `files.metadata.read` and `files.content.read`, get a refresh token, then:
+
+```
+supabase secrets set DROPBOX_APP_KEY=… DROPBOX_APP_SECRET=… DROPBOX_REFRESH_TOKEN=… DROPBOX_ROOT="/Apoji Team Files"
+supabase functions deploy team-files --no-verify-jwt
+```
+
 ## 3.5.0
 
 - **Agent Settings** (was Agent prompts): every agent, the classic models too, has a Look & access card above its prompt. You can set its color or gradient, tagline, tier, free chats, who sees it and its BETA label. Nexus and Test Run follow within a minute or two.

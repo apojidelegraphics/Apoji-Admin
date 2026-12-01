@@ -59,6 +59,8 @@ function createWindow() {
   if (!MAC) win.on('focus', () => win?.flashFrame(false));
 }
 
+// 3.5.1: on Windows the minimize / maximize / close buttons (the title bar overlay) follow the page's theme
+ipcMain.on('titlebar', (_e, { color, symbol } = {}) => { const hex = /^#[0-9a-f]{6}$/i; if (process.platform !== 'win32' || !win || win.isDestroyed() || !hex.test(color || '')) return; try { win.setTitleBarOverlay({ color, symbolColor: hex.test(symbol || '') ? symbol : '#e8e6f5', height: 60 }); } catch {} });
 ipcMain.on('badge', (_e, n) => { n = Math.max(0, n | 0); try { app.setBadgeCount(n); } catch {}
   if (!MAC && win) win.setTitle(n > 0 ? `(${n}) Apoji Admin` : 'Apoji Admin'); });   // Windows has no Dock badge: the count goes in the title
 ipcMain.on('attention', () => { if (win && !win.isFocused()) { if (MAC) app.dock?.bounce('informational'); else win.flashFrame(true); } });
