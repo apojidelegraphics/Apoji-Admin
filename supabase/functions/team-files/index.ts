@@ -4,6 +4,10 @@
 //   POST { action: 'list', path? }   → { ok, path, entries: [{ name, path, kind: 'folder'|'file', size, modified }] }
 //   POST { action: 'search', q }     → { ok, entries }
 //   POST { action: 'link', path }    → { ok, url }      (Dropbox temporary link)
+// 3.6.0, high-admins (and the Owner) only; everyone else stays read-only:
+//   POST { action: 'upload_link', path, name, replace? } → { ok, url }  (the browser sends the file straight to Dropbox, ≤150 MB)
+//   POST { action: 'mkdir', path, name } · { action: 'move', from, to } · { action: 'delete', path }  (delete = Dropbox's
+//   deleted files, restorable there). Uploading needs the files.content.write permission on the Dropbox app.
 // Secrets (Supabase → Edge Functions → Secrets):
 //   DROPBOX_APP_KEY, DROPBOX_APP_SECRET   from your Dropbox app (dropbox.com/developers/apps → Create app → Scoped access,
 //                                         Full Dropbox; permissions files.metadata.read + files.content.read)
@@ -54,13 +58,34 @@ Deno.serve(async req => {
     if (!role) return json({ ok: false, error: 'Admins only.' }, 403);
     if (!KEY || !SECRET || !REFRESH) return json({ ok: false, error: 'setup', message: 'Team Files isn\'t connected to Dropbox yet. Set DROPBOX_APP_KEY, DROPBOX_APP_SECRET and DROPBOX_REFRESH_TOKEN in Supabase → Edge Functions → Secrets.' });
     const b = await req.json().catch(() => ({}));
+    const canEdit = role.level === 'high-admin';
+    const log = (action: string, details: Record<string, unknown>) => admin.from('moderation_log').insert({ action, performed_by: who.user.id, details });
+    const name = (n: unknown) => { const v = String(n || '').trim(); if (!v || v.length > 200 || /[\\/:*?"<>|]/.test(v) || v === '.' || v === '..') throw new Error('Pick a different name (no / \\ : * ? " < > |).'); return v; };
+    const writeErr = (e: Error) => /missing_scope|files\.content\.write/.test(e.message) ? new Error('The Dropbox app needs the files.content.write permission (Permissions tab → tick it → Submit), then a new refresh token.') : e;
+    if (['upload_link', 'mkdir', 'move', 'delete'].includes(b.action)) {
+      if (!canEdit) return json({ ok: false, error: 'Only high-admins and the Owner can change Team Files.' }, 403);
+      try {
+        if (b.action === 'upload_link') {
+          const { full } = inside(b.path), file = `${full}/${name(b.name)}`;
+          const j = await dbx('files/get_temporary_upload_link', { commit_info: { path: file, mode: b.replace ? 'overwrite' : 'add', autorename: !b.replace, mute: false }, duration: 3600 });
+          await log('team_file_upload', { path: file.slice(0, 300), replace: !!b.replace });
+          return json({ ok: true, url: j.link });
+        }
+        if (b.action === 'mkdir') { const { full } = inside(b.path), p = `${full}/${name(b.name)}`; await dbx('files/create_folder_v2', { path: p, autorename: false }); await log('team_file_mkdir', { path: p.slice(0, 300) }); return json({ ok: true }); }
+        if (b.action === 'move') {
+          const from = inside(b.from), to = inside(b.to); if (!from.rel || !to.rel) throw new Error('Pick a file or folder inside Team Files.');
+          await dbx('files/move_v2', { from_path: from.full, to_path: to.full, autorename: false }); await log('team_file_move', { from: from.full.slice(0, 300), to: to.full.slice(0, 300) }); return json({ ok: true });
+        }
+        if (b.action === 'delete') { const { full, rel } = inside(b.path); if (!rel) throw new Error('The team folder itself can\'t be deleted.'); await dbx('files/delete_v2', { path: full }); await log('team_file_delete', { path: full.slice(0, 300) }); return json({ ok: true }); }
+      } catch (e) { throw writeErr(e as Error); }
+    }
     if (b.action === 'list') {
       const { full, rel } = inside(b.path);
       let j = await dbx('files/list_folder', { path: full, recursive: false, limit: 500 }), all = [...j.entries];
       while (j.has_more && all.length < 2000) { j = await dbx('files/list_folder/continue', { cursor: j.cursor }); all = all.concat(j.entries); }
       const entries = all.filter((e: any) => e['.tag'] !== 'deleted' && e.name !== '.DS_Store' && e.name !== 'node_modules').map(entry)
         .sort((x: any, y: any) => (x.kind === 'folder' ? 0 : 1) - (y.kind === 'folder' ? 0 : 1) || x.name.localeCompare(y.name));
-      return json({ ok: true, path: rel, entries });
+      return json({ ok: true, path: rel, entries, canEdit });
     }
     if (b.action === 'search') {
       const q = String(b.q || '').trim().slice(0, 100); if (q.length < 2) return json({ ok: true, entries: [] });

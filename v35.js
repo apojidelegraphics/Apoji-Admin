@@ -128,30 +128,39 @@
   };
 
   // 3.5.1 Menu order: where each agent sits in Nexus's agent menu (top to bottom). Needs nexus-v4.4.4.sql.
+  // 3.6.0: every agent AND every classic model. A classic model moved above the last agent shows with the agents in
+  // Nexus; the rest stay in the Classic models section, in this order. Saving needs nexus-v4.5.0.sql.
   const ORDER0 = ['axiom', 'solis', 'paragon', 'neodela', 'lyte', 'flash'];
   let orderDraft = null;
+  const classicList = () => [...new Set([...$('main').querySelectorAll('.nitem[data-pr]')].map(n => n.dataset.pr))].map(agentOf).filter(a => a.classic);
+  let CLASSICS = [];
+  const agFor = key => CORE[key] ? { key, ...CORE[key] } : CLASSICS.find(c => c.key === key) || { key, name: key.replace(/^classic:/, ''), color: '#8aa4c8', classic: true };
   function orderNow() {
-    const rows = ST.rows || [], has = rows.filter(r => r.sort != null);
-    const base = ORDER0.map((id, i) => [id, (rows.find(r => r.agent === id)?.sort ?? 100 + i)]);
-    return has.length ? base.sort((a, b) => a[1] - b[1]).map(x => x[0]) : [...ORDER0];
+    const rows = ST.rows || [];
+    const base = [...ORDER0.map((id, i) => [id, rows.find(r => r.agent === id)?.sort ?? 100 + i]), ...CLASSICS.map((c, i) => [c.key, (rows.find(r => r.agent === c.key) || rows.find(r => r.prompt_name === c.promptName))?.sort ?? 500 + i])];
+    return base.sort((a, b) => a[1] - b[1]).map(x => x[0]);
   }
   function orderCard() {
     const list = orderDraft || orderNow(), changed = !!orderDraft && orderDraft.join() !== orderNow().join();
-    return `<div class="card as-order" id="asOrder"><div class="row"><h3 style="margin:0;flex:1">Menu order</h3><small class="muted">how the agents are listed in Nexus, top to bottom</small></div>
-      <div class="as-olist">${list.map((id, i) => { const ag = CORE[id], l = lookOf(ag, rowFor(id)); return `<div class="as-orow"><span class="as-n">${i + 1}</span><span class="as-dot" style="background:${paint(l)}"></span><b>${esc(ag.name)}</b><span class="sp"></span>
-        <button class="btn sm ghost" data-ord="${id}" data-d="-1" ${i === 0 || !ST.can ? 'disabled' : ''} title="Move up">↑</button><button class="btn sm ghost" data-ord="${id}" data-d="1" ${i === list.length - 1 || !ST.can ? 'disabled' : ''} title="Move down">↓</button></div>`; }).join('')}</div>
+    const lastCore = Math.max(...list.map((k, i) => CORE[k] ? i : -1));
+    return `<div class="card as-order" id="asOrder"><div class="row"><h3 style="margin:0;flex:1">Menu order</h3><small class="muted">how the agents and classic models are listed in Nexus, top to bottom</small></div>
+      <div class="as-olist">${list.map((id, i) => { const ag = agFor(id), l = lookOf(ag, rowFor(id)); return `${i === lastCore + 1 && i < list.length ? '<div class="as-osep">CLASSIC MODELS SECTION</div>' : ''}<div class="as-orow ${ag.classic ? 'classic' : ''}"><span class="as-n">${i + 1}</span><span class="as-dot" style="background:${paint(l)}"></span><b>${esc(ag.name)}</b>${ag.classic ? '<span class="as-chip">CLASSIC</span>' : ''}<span class="sp"></span>
+        <button class="btn sm ghost" data-ord="${esc(id)}" data-d="-1" ${i === 0 || !ST.can ? 'disabled' : ''} title="Move up">↑</button><button class="btn sm ghost" data-ord="${esc(id)}" data-d="1" ${i === list.length - 1 || !ST.can ? 'disabled' : ''} title="Move down">↓</button></div>`; }).join('')}</div>
       ${ST.can ? `<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-ordreset ${changed ? '' : 'disabled'}>Undo</button><button class="btn primary" data-ordsave ${changed ? '' : 'disabled'}>Save order</button></div>` : ''}
-      <p class="muted" style="margin:6px 0 0">Custom agents and New models stay under these; the classic models stay at the bottom.</p></div>`;
+      <p class="muted" style="margin:6px 0 0">Move a classic model above the last agent and it shows with the agents; the rest stay in the Classic models section. Custom agents and New models stay under the agents.</p></div>`;
   }
   function mountOrder(host) {
+    CLASSICS = classicList();
     host.innerHTML = orderCard();
     host.onclick = async e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.ord) { const l = [...(orderDraft || orderNow())], i = l.indexOf(b.dataset.ord), j = i + +b.dataset.d; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; orderDraft = l; host.innerHTML = orderCard(); return; }
       if (b.hasAttribute('data-ordreset')) { orderDraft = null; host.innerHTML = orderCard(); return; }
       if (b.hasAttribute('data-ordsave')) {
-        b.disabled = true; const { error } = await sb.rpc('admin_agent_order_set', { p_order: orderDraft }); b.disabled = false;
-        if (error) return toast(/admin_agent_order_set|sort|42883|PGRST20/.test(error.message) ? 'Run nexus-v4.4.4.sql (Nexus repo) in the Nexus Supabase project first.' : msg(error.message), true);
+        b.disabled = true;
+        const p_order = orderDraft.map(k => { const ag = agFor(k); return ag.classic ? { agent: k, prompt_name: ag.promptName || ag.name } : { agent: k }; });
+        const { error } = await sb.rpc('admin_agent_order_set_v2', { p_order }); b.disabled = false;
+        if (error) return toast(/admin_agent_order_set|sort|42883|PGRST20/.test(error.message) ? 'Run nexus-v4.5.0.sql (Nexus repo) in the Nexus Supabase project first.' : msg(error.message), true);
         orderDraft = null; await load(true); host.innerHTML = orderCard(); toast('Saved. Nexus shows the new order within a minute or two.');
       }
     };

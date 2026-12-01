@@ -15,5 +15,5 @@ ok('Session replays page in INSIGHTS: filters, summary, player', () => {
 ok('flags: Split column (100/50/25/10) writes rollout and logs it; Results compares A and B', () => {
   assert.ok(v.includes("[50, 'Half (A/B test)']") && v.includes("update({ rollout: v") && v.includes("action: 'flag_split'") && v.includes('async function abResults'));
 });
-ok('terms match Nexus', () => { const nx = path.join(__dirname, '../../nexus-desktop/renderer/terms-data.js'); if (fs.existsSync(nx)) assert.strictEqual(R('terms-data.js'), fs.readFileSync(nx, 'utf8')); });
+ok('terms match Nexus', () => { const nx = ['Nexus-28', 'nexus-desktop'].map(d => path.join(__dirname, '..', '..', d, 'renderer', 'terms-data.js')).find(f => fs.existsSync(f)) || ''; if (fs.existsSync(nx)) assert.strictEqual(R('terms-data.js'), fs.readFileSync(nx, 'utf8')); });
 console.log(`v3.4: ${n} passed`);

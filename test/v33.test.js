@@ -28,5 +28,5 @@ ok('Health page and flags Where column', () => {
   assert.ok(v.includes("['test_run'") || v.includes("'test_run'"));
 });
 ok('upload review cards stay inside', () => { assert.ok(/\.up-it\s*\{[^}]*min-width:\s*0/.test(css) && css.includes('minmax(0, 1fr)') || css.includes('minmax(0,1fr)')); });
-ok('cosmetics match Nexus', () => { const nx = path.join(__dirname, '../../nexus-desktop/renderer/cosmetics.js'); if (fs.existsSync(nx)) assert.strictEqual(R('cosmetics.js'), fs.readFileSync(nx, 'utf8')); });
+ok('cosmetics match Nexus', () => { const nx = ['Nexus-28', 'nexus-desktop'].map(d => path.join(__dirname, '..', '..', d, 'renderer', 'cosmetics.js')).find(f => fs.existsSync(f)) || ''; if (fs.existsSync(nx)) assert.strictEqual(R('cosmetics.js'), fs.readFileSync(nx, 'utf8')); });
 console.log(`v3.3: ${n} passed`);

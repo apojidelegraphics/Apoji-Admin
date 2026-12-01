@@ -176,6 +176,13 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.6.0
+
+- **Team Files uploads:** high-admins and the Owner can upload (Upload button, or drag files onto the page, with progress), make folders, rename, move and delete. Deleting moves it to Dropbox's deleted files, so it can be restored there. Up to 150 MB per file; files go straight from your browser to Dropbox. Everyone else stays read-only.
+  - One-time: in the Dropbox app's Permissions tab tick **files.content.write**, Submit, make a new refresh token and set `DROPBOX_REFRESH_TOKEN` again, then redeploy `team-files`.
+- **Menu order, classic models too:** every agent and every classic model in one list. A classic model moved above the last agent shows with the agents in Nexus; the rest stay in the Classic models section. Needs `nexus-v4.5.0.sql`.
+- **Nexus at Home** (App control): how many home servers, paired devices, always-on agents, family members, backups, Home Supabase projects and smart homes (counts only), the smart home beta switch, and how to help someone set up Home Supabase.
+
 ## 3.5.1
 
 - **Team Files:** a new page (first group in the sidebar) for the Apoji Team Files folder in Dropbox. Browse folders, search, and download any file (a short-lived Dropbox link). Admins only; it can't reach anything outside the team folder. Needs the `team-files` Edge Function and its Dropbox secrets (see below).

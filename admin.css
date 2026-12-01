@@ -962,3 +962,22 @@ main > .card + .card { margin-top: 14px; }
 .tf-row.folder, .tf-row.up { cursor: pointer; } .tf-row.folder:hover, .tf-row.up:hover { background: var(--panel2); }
 .tf-row b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .tf-row .sp { flex: 1; }
 .tf-ic { width: 20px; display: grid; place-items: center; color: var(--accent); flex: none; } .tf-ic .ico { width: 16px; height: 16px; }
+/* 3.6.0 Menu order: classic models too */
+.as-osep { margin: 8px 0 2px; font: 700 10px var(--mono, monospace); letter-spacing: .16em; color: var(--muted); padding-left: 4px; }
+.as-orow.classic { opacity: .92; }
+.as-chip { font: 700 9px var(--mono, monospace); letter-spacing: .1em; border: 1px solid var(--line); color: var(--muted); border-radius: 5px; padding: 1px 5px; }
+/* 3.6.0 Team Files: uploads and changes */
+.tf-drop { margin-top: 10px; border: 1.5px dashed var(--line); border-radius: 12px; padding: 12px 14px; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.tf-drop.on { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.tf-rep { display: inline-flex; gap: 6px; align-items: center; margin-left: auto; font-size: 12px; }
+.tf-ups { display: grid; gap: 6px; margin-top: 10px; }
+.tf-up { display: grid; grid-template-columns: minmax(0, 1fr) 160px 90px; gap: 10px; align-items: center; font-size: 12.5px; }
+.tf-up b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.tf-bar { height: 6px; border-radius: 4px; background: var(--panel2); overflow: hidden; } .tf-bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.tf-up.done .tf-bar i { background: #3dffa0; } .tf-up.err small { color: #ff8a98; } .tf-up.err .tf-bar i { background: #ff5a6e; }
+.tf-acts { display: inline-flex; gap: 4px; opacity: 0; transition: opacity .15s; } .tf-row:hover .tf-acts, .tf-row:focus-within .tf-acts { opacity: 1; }
+@media (hover: none) { .tf-acts { opacity: 1; } }
+/* 3.6.0 Nexus at Home */
+.hm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.hm-tile { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--panel2); display: grid; gap: 2px; }
+.hm-tile b { font-size: 24px; color: var(--accent); } .hm-tile span { font-weight: 600; } .hm-tile small { font-size: 11.5px; }
