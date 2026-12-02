@@ -176,6 +176,10 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.6.1
+
+- **Fixed:** the Team Files search bar and buttons were squashed into a thin line (the new upload progress bar shared their style name).
+
 ## 3.6.0
 
 - **Team Files uploads:** high-admins and the Owner can upload (Upload button, or drag files onto the page, with progress), make folders, rename, move and delete. Deleting moves it to Dropbox's deleted files, so it can be restored there. Up to 150 MB per file; files go straight from your browser to Dropbox. Everyone else stays read-only.

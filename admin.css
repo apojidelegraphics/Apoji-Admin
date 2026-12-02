@@ -973,8 +973,8 @@ main > .card + .card { margin-top: 14px; }
 .tf-ups { display: grid; gap: 6px; margin-top: 10px; }
 .tf-up { display: grid; grid-template-columns: minmax(0, 1fr) 160px 90px; gap: 10px; align-items: center; font-size: 12.5px; }
 .tf-up b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.tf-bar { height: 6px; border-radius: 4px; background: var(--panel2); overflow: hidden; } .tf-bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
-.tf-up.done .tf-bar i { background: #3dffa0; } .tf-up.err small { color: #ff8a98; } .tf-up.err .tf-bar i { background: #ff5a6e; }
+.tf-pbar { height: 6px; border-radius: 4px; background: var(--panel2); overflow: hidden; } .tf-pbar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.tf-up.done .tf-pbar i { background: #3dffa0; } .tf-up.err small { color: #ff8a98; } .tf-up.err .tf-pbar i { background: #ff5a6e; }
 .tf-acts { display: inline-flex; gap: 4px; opacity: 0; transition: opacity .15s; } .tf-row:hover .tf-acts, .tf-row:focus-within .tf-acts { opacity: 1; }
 @media (hover: none) { .tf-acts { opacity: 1; } }
 /* 3.6.0 Nexus at Home */
