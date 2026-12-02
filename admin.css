@@ -1025,3 +1025,8 @@ main > .card + .card { margin-top: 14px; }
 .mo-chips { display: flex; gap: 6px; padding: 0 12px 8px; overflow-x: auto; scrollbar-width: none; } .mo-chips::-webkit-scrollbar { display: none; } .mo-chips .btn { flex: none; }
 .mo-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); } .mo-form textarea { flex: 1; resize: none; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; }
 @media (max-width: 700px) { .mo-panel { right: 8px; left: 8px; width: auto; bottom: 74px; height: calc(100vh - 150px); } }
+/* 3.7.1: Try Synthara */
+.sy-try { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(92,225,255,.03); }
+.sy-try .seg { justify-self: start; }
+.sy-out { max-height: 340px; min-height: 90px; overflow: auto; display: grid; gap: 8px; align-content: start; }
+.sy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin-top: 8px; }

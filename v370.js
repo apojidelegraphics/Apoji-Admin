@@ -138,33 +138,97 @@
   });
   P.news = async () => { NX.main('<h1>📰 News</h1><div style="padding:20px"><span class="spinner"></span></div>', { cards: false }); await loadNews(); if (A.tab === 'news') listView(); };
 
-  // =========================================================== ✦ Gladius & Monra
+  // =========================================================== ✦ AI assistants (Gladius, Monra, Synthara)
   const G = { data: null, sel: 'gladius_single', draft: {} };
-  const ABOUT = { gladius_single: 'Apoji_News · reading one post. Its daily limit counts every Gladius question (per person).', gladius_all: 'Apoji_News · Archive Intelligence (all posts).', gladius_chronos: 'Apoji_News · the Chronos Tacticus button (added to the mode prompt).', gladius_legio: 'Apoji_News · the Legio Archivum button.', gladius_senatus: 'Apoji_News · the Senatus Sapiens button.', monra: 'Apoji Admin · Monra, the ◈ button. Its daily limit is per admin.' };
+  const ABOUT = { gladius_single: 'Apoji_News · reading one post. Its daily limit counts every Gladius question (per person).', gladius_all: 'Apoji_News · Archive Intelligence (all posts).', gladius_chronos: 'Apoji_News · the Chronos Tacticus button (added to the mode prompt).', gladius_legio: 'Apoji_News · the Legio Archivum button.', gladius_senatus: 'Apoji_News · the Senatus Sapiens button.', monra: 'Apoji Admin · Monra, the ◈ button. No daily limit: it\'s for staff.' };
+  const NOLIMIT = { monra: 'No daily limit (staff)' };
   async function siteAi() {
     const { data, error } = await sb.rpc('admin_ai_prompts');
     if (A.tab !== 'siteai') return;
-    if (error) return NX.main(`<h1>✦ Gladius & Monra</h1><div class="banner">${esc(sqlHint(error.message))}</div>`, { cards: false });
-    G.data = data; const list = data.prompts || [], cur = list.find(p => p.name === G.sel) || list[0]; if (!cur) return NX.main('<h1>✦ Gladius & Monra</h1><p class="muted">No prompts yet. Run nexus-v4.6.0.sql.</p>', { cards: false });
-    G.sel = cur.name; const draft = G.draft[cur.name] ?? cur.prompt, use = data.usage_today || {};
-    NX.main(`<h1>✦ Gladius & Monra</h1><p>The AIs that aren't Nexus agents: Gladius o28 on Apoji_News and Monra here in Apoji Admin. Both answer on the free Nexus key with free models. Changes reach them right away.</p>
+    if (error) return NX.main(`<h1>✦ AI assistants</h1><div class="banner">${esc(sqlHint(error.message))}</div>`, { cards: false });
+    G.data = data; const list = data.prompts || [], cur = list.find(p => p.name === G.sel) || list[0]; if (!cur) return NX.main('<h1>✦ AI assistants</h1><p class="muted">No prompts yet. Run nexus-v4.6.0.sql.</p>', { cards: false });
+    if (G.sel !== '__synthara') G.sel = cur.name; const draft = G.draft[cur.name] ?? cur.prompt, use = data.usage_today || {};
+    NX.main(`<h1>✦ AI assistants</h1><p>The AIs that aren't Nexus agents: Gladius o28 on Apoji_News, Monra here in Apoji Admin and Synthara in aARgon3 (its settings live in aARgon3; you change them here through your aARgon3 sign-in). They answer on the free Nexus key with free models. Changes reach them right away.</p>
       <div class="hm-tiles"><div class="hm-tile"><b>${use.gladius || 0}</b><span>Gladius questions today</span></div><div class="hm-tile"><b>${use.monra || 0}</b><span>Monra questions today</span></div></div>
-      <div class="notes"><nav>${list.map(p => `<button class="nitem ${p.name === cur.name ? 'on' : ''}" data-ai="${esc(p.name)}"><b>${esc(p.title || p.name)}</b><small class="muted">${p.daily_limit != null ? p.daily_limit + ' a day · ' : ''}${p.versions} earlier version${p.versions === 1 ? '' : 's'}</small></button>`).join('')}</nav>
+      <div class="notes"><nav>${list.filter(p => !/^synthara/.test(p.name)).map(p => `<button class="nitem ${p.name === cur.name && G.sel !== '__synthara' ? 'on' : ''}" data-ai="${esc(p.name)}"><b>${esc(p.title || p.name)}</b><small class="muted">${p.daily_limit != null ? p.daily_limit + ' a day · ' : NOLIMIT[p.name] ? 'no limit · ' : ''}${p.versions} earlier version${p.versions === 1 ? '' : 's'}</small></button>`).join('')}<button class="nitem ${G.sel === '__synthara' ? 'on' : ''}" data-ai="__synthara"><b>Synthara v28 Jubilance</b><small class="muted">aARgon3 · staff &amp; customers</small></button></nav>
         <section class="card"><h3 style="margin-top:0">${esc(cur.title || cur.name)}</h3><p class="muted">${esc(ABOUT[cur.name] || '')} Last changed ${esc(ago(cur.updated_at))}${cur.updated_by ? ' by @' + esc(cur.updated_by) : ''}.</p>
-          ${cur.daily_limit != null ? `<label class="as-row" style="gap:8px">Daily limit <input class="field" type="number" min="0" max="10000" id="aiLimit" value="${cur.daily_limit}" style="width:110px" ${data.can ? '' : 'disabled'}> <small class="muted">questions a day ${cur.name === 'monra' ? 'per admin' : 'per person'}</small></label>` : ''}
+          ${cur.daily_limit != null ? `<label class="as-row" style="gap:8px">Daily limit <input class="field" type="number" min="0" max="10000" id="aiLimit" value="${cur.daily_limit}" style="width:110px" ${data.can ? '' : 'disabled'}> <small class="muted">questions a day ${cur.name === 'synthara_customer' ? 'per customer' : 'per person'}</small></label>` : NOLIMIT[cur.name] ? `<p class="as-row"><span class="pill p-approved">∞</span> ${esc(NOLIMIT[cur.name])}</p>` : ''}
           <textarea class="field" id="aiText" rows="18" style="width:100%;margin-top:10px;font-family:var(--mono, monospace);font-size:12.5px" ${data.can ? '' : 'readonly'}>${esc(draft)}</textarea>
           <div class="row" style="justify-content:space-between;margin-top:8px"><small class="muted" id="aiLen">${draft.length.toLocaleString()} characters</small>${data.can ? '<span><button class="btn ghost" id="aiReset">Undo changes</button> <button class="btn primary" id="aiSave">Save</button></span>' : '<small class="muted">Only the Owner and the prompt editors can change prompts.</small>'}</div>
           <h4 style="margin:16px 0 6px">Earlier versions</h4><div id="aiHist" class="muted">Loading…</div></section></div>`, { cards: false });
+    if (G.sel === '__synthara') syntharaView();
     sb.rpc('admin_ai_prompt_history', { p_name: cur.name }).then(({ data: h }) => { const box = $('aiHist'); if (!box) return; box.innerHTML = (h || []).map(v => `<div class="row" style="gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><small style="flex:1">${esc(new Date(v.saved_at).toLocaleString())} · ${v.length.toLocaleString()} chars${v.limit != null ? ' · ' + v.limit + '/day' : ''}${v.by ? ' · ' + esc(v.by) : ''}<br><span class="muted">${esc(v.preview)}…</span></small>${data.can ? `<button class="btn sm ghost" data-airestore="${v.id}">Restore</button>` : ''}</div>`).join('') || 'None yet.'; });
     $('main').oninput = e => { if (e.target.id === 'aiText') { G.draft[cur.name] = e.target.value; $('aiLen').textContent = e.target.value.length.toLocaleString() + ' characters'; } };
     $('main').onclick = async e => {
-      const s = e.target.closest('[data-ai]'); if (s) { G.sel = s.dataset.ai; return siteAi(); }
+      const s = e.target.closest('[data-ai]'); if (s) { G.sel = s.dataset.ai; G.syMsgs = []; return siteAi(); }
+      if (G.sel === '__synthara') return;   // Synthara's own section handles its clicks
       if (e.target.id === 'aiReset') { delete G.draft[cur.name]; return siteAi(); }
       if (e.target.id === 'aiSave') { e.target.disabled = true; const { error: er } = await sb.rpc('admin_ai_prompt_save', { p_name: cur.name, p_prompt: $('aiText').value, p_limit: $('aiLimit') ? +$('aiLimit').value : null }); e.target.disabled = false; if (er) return toast(sqlHint(er.message), true); delete G.draft[cur.name]; toast('Saved. It\'s live now.'); return siteAi(); }
       const r = e.target.closest('[data-airestore]'); if (r) { if (!confirm('Restore this version? The current one is kept in the history.')) return; const { error: er } = await sb.rpc('admin_ai_prompt_restore', { p_id: +r.dataset.airestore }); if (er) return toast(sqlHint(er.message), true); delete G.draft[cur.name]; toast('Restored'); siteAi(); }
     };
   }
-  P.siteai = async () => { NX.main('<h1>✦ Gladius & Monra</h1><div style="padding:20px"><span class="spinner"></span></div>', { cards: false }); siteAi(); };
+  P.siteai = async () => { NX.main('<h1>✦ AI assistants</h1><div style="padding:20px"><span class="spinner"></span></div>', { cards: false }); siteAi(); };
+  // =========================================================== Synthara (3.7.1, for aARgon3 2.7)
+  // Synthara lives in aARgon3: its settings are aARgon3's (Settings → Synthara in the terminal) and it answers through
+  // aARgon3's own functions on the free Nexus key. Here: the same settings through your aARgon3 sign-in (the aARgon3
+  // owner can change them), today's use, and Try Synthara as staff (staff function) or as a customer (checkout function).
+  const STORE_FN = 'https://yuergfrpfhtcxjkcgjrx.supabase.co/functions/v1', STORE_KEY = 'sb_publishable_tX9wZpRsI3fAlthnz4lQKA_yVdY7768';
+  G.syMsgs = []; G.syMode = 'staff';
+  async function syntharaView() {
+    const sec = $('main').querySelector('.notes > section'); if (!sec) return;
+    sec.innerHTML = '<h3 style="margin-top:0">Synthara v28 Jubilance</h3><div style="padding:14px"><span class="spinner"></span></div>';
+    let cfg = null, err = '';
+    try { cfg = typeof NX.mexel === 'function' ? await NX.mexel('synthara_setup') : null; if (!cfg) err = 'Open the Mexel page once so Apoji Admin can reach aARgon3.'; }
+    catch (e) { err = /owner|Owner|only/i.test(e.message) ? 'Only the aARgon3 owner can change Synthara. You can still try it below.' : /Unknown action|older than the app|deploy/i.test(e.message) ? 'aARgon3 hasn\'t got Synthara yet: deploy aARgon3 2.7 (its staff and checkout functions) and run aargon3-2.7.sql.' : e.message; }
+    if (G.sel !== '__synthara' || !$('main').contains(sec)) return;
+    const c = cfg || {}, today = c.today || {}, can = !!cfg;
+    const n = v => typeof v === 'object' && v ? Object.values(v).reduce((a, x) => a + (+x || 0), 0) : (+v || 0);
+    sec.innerHTML = `<h3 style="margin-top:0">Synthara v28 Jubilance <small class="muted">· aARgon3</small></h3>
+      <p class="muted">The ◈ button in the aARgon3 terminal (staff) and “Ask Synthara” on the store (customers, no sign-in). Free Nexus key, free models. It only ever gets counts and totals (revenue only for managers): no names, emails, order numbers, shifts or redemption details. These are aARgon3's settings, the same as Settings → Synthara in the terminal.</p>
+      ${err ? `<div class="banner">${esc(err)}</div>` : ''}
+      ${can ? `<div class="hm-tiles" style="margin:8px 0"><div class="hm-tile"><b>${n(today.staff ?? today.synthara ?? 0)}</b><span>staff questions today</span></div><div class="hm-tile"><b>${n(today.customers ?? today.visitors ?? 0)}</b><span>customer questions today</span></div></div>
+      <div class="sy-grid">
+        <label class="as-row"><input type="checkbox" id="syStaff" ${c.staff !== false ? 'checked' : ''}> On for staff</label>
+        <label class="as-row"><input type="checkbox" id="syCust" ${c.customers !== false ? 'checked' : ''}> On for customers</label>
+        <label class="as-row" style="gap:8px">Staff: <input class="field" type="number" min="1" max="1000" id="syStaffLim" value="${+c.staff_limit || 100}" style="width:90px"> <small class="muted">a day each</small></label>
+        <label class="as-row" style="gap:8px">Customers: <input class="field" type="number" min="1" max="500" id="syCustLim" value="${+c.customer_limit || 20}" style="width:90px"> <small class="muted">a day each</small></label>
+      </div>
+      <label style="display:block;margin-top:10px"><b>Prompt</b> <small class="muted">(staff and customers)</small><textarea class="field" id="syPrompt" rows="14" style="width:100%;margin-top:6px;font-family:var(--mono, monospace);font-size:12.5px">${esc(c.prompt || c.default_prompt || '')}</textarea></label>
+      <label style="display:block;margin-top:10px"><b>Customer note</b> <small class="muted">(added when a customer asks on the store)</small><textarea class="field" id="syCustPrompt" rows="5" style="width:100%;margin-top:6px;font-family:var(--mono, monospace);font-size:12.5px">${esc(c.customer_prompt || c.default_customer_prompt || '')}</textarea></label>
+      <div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn ghost" id="syDefault">Use the default prompts</button><button class="btn primary" id="sySave">Save to aARgon3</button></div>` : ''}
+      <h4 style="margin:18px 0 6px">Try Synthara</h4><p class="muted" style="margin:0 0 8px">The real thing, with the saved settings. Staff questions count toward your daily limit there.</p>
+      <div class="sy-try"><div class="seg sm"><button class="${G.syMode !== 'customer' ? 'on' : ''}" data-symode="staff">As staff</button><button class="${G.syMode === 'customer' ? 'on' : ''}" data-symode="customer">As a customer</button></div>
+        <div class="sy-out" id="syOut"><p class="muted">${G.syMode === 'customer' ? 'Try: “Which plan is right for a family of two?”' : 'Try: “How are sales this month, and which plan is most popular?”'}</p></div>
+        <form id="syForm" class="row" style="gap:8px"><input class="field" id="syQ" placeholder="Ask Synthara…" style="flex:1" autocomplete="off"><button class="btn primary">Ask</button></form><small class="muted" id="syLeft"></small></div>`;
+    sec.onclick = async e => {
+      const m = e.target.closest('[data-symode]'); if (m) { G.syMode = m.dataset.symode; G.syMsgs = []; return syntharaView(); }
+      if (e.target.id === 'syDefault') { $('syPrompt').value = c.default_prompt || ''; $('syCustPrompt').value = c.default_customer_prompt || ''; return toast('The defaults are in. Save to use them.'); }
+      if (e.target.id === 'sySave') {
+        e.target.disabled = true;
+        try { await NX.mexel('settings_save', { key: 'synthara', value: { staff: $('syStaff').checked, customers: $('syCust').checked, staff_limit: +$('syStaffLim').value, customer_limit: +$('syCustLim').value, prompt: $('syPrompt').value, customer_prompt: $('syCustPrompt').value } }); toast('Saved in aARgon3. Synthara uses it right away.'); }
+        catch (er) { toast(er.message, true); }
+        e.target.disabled = false;
+      }
+    };
+    $('syForm').onsubmit = e => { e.preventDefault(); const q = $('syQ').value.trim(); if (!q) return; $('syQ').value = ''; trySynthara(q); };
+  }
+  async function trySynthara(q) {
+    const out = $('syOut'); if (!out || G.syBusy) return; G.syBusy = true;
+    if (!G.syMsgs.length) out.innerHTML = '';
+    G.syMsgs.push({ role: 'user', content: q });
+    out.insertAdjacentHTML('beforeend', `<div class="mo-q">${esc(q)}</div><div class="mo-a"><span class="mo-think">Synthara is reading…</span></div>`); const box = out.lastElementChild; out.scrollTop = out.scrollHeight;
+    try {
+      const staff = G.syMode !== 'customer', { data: s } = await sb.auth.getSession();
+      const res = await fetch(`${STORE_FN}/${staff ? 'staff' : 'checkout'}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: STORE_KEY, ...(staff ? { Authorization: 'Bearer ' + s.session?.access_token } : {}) }, body: JSON.stringify({ action: 'synthara', messages: G.syMsgs.slice(-10) }) });
+      if (!/event-stream/.test(res.headers.get('content-type') || '')) { const j = await res.json().catch(() => ({})); throw new Error(j.error || j.message || (res.status === 404 ? 'aARgon3\'s functions aren\'t deployed.' : 'Synthara couldn\'t answer (' + res.status + ').')); }
+      const left = res.headers.get('X-Synthara-Left'); if (left && $('syLeft')) $('syLeft').textContent = left + ' left today';
+      const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', text = '';
+      for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+        while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line.startsWith('data:') || line.includes('[DONE]')) continue; try { const t = JSON.parse(line.slice(5)).choices?.[0]?.delta?.content || ''; if (t) { text += t; box.innerHTML = md(text); out.scrollTop = out.scrollHeight; } } catch { /* keep-alive */ } } }
+      G.syMsgs.push({ role: 'assistant', content: text }); box.innerHTML = md(text || '_(no answer)_');
+    } catch (e) { G.syMsgs.pop(); box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    G.syBusy = false;
+  }
 
   // =========================================================== Monra '28
   const MO = { msgs: [], busy: false, el: null, mexel: null, mexelAt: 0 };
@@ -175,8 +239,8 @@
     if (typeof NX.mexel !== 'function') return null;
     const get = (a, b) => withTimeout(NX.mexel(a, b), 9000).catch(e => ({ unavailable: String(e.message || e).slice(0, 120) }));
     const from = new Date(Date.now() - 864e5).toISOString(), to = new Date(Date.now() + 7 * 864e5).toISOString();
-    const [me, orders, sales, promos, shifts] = await Promise.all([get('me'), get('orders', { q: '' }), get('sales', {}), get('promos', {}), get('shifts', { from, to, everyone: true })]);
-    MO.mexel = { today: me?.overview || me?.unavailable || null, orders: Array.isArray(orders) ? orders.slice(0, 40) : orders, sales, promotions: promos, shifts: Array.isArray(shifts) ? shifts.slice(0, 40) : shifts }; MO.mexelAt = Date.now();
+    const [me, orders, sales, promos, shifts, stats] = await Promise.all([get('me'), get('orders', { q: '' }), get('sales', {}), get('promos', {}), get('shifts', { from, to, everyone: true }), get('stats')]);
+    MO.mexel = { today: me?.overview || me?.unavailable || null, orders: Array.isArray(orders) ? orders.slice(0, 40) : orders, sales, promotions: promos, shifts: Array.isArray(shifts) ? shifts.slice(0, 40) : shifts, stats: stats && !stats.unavailable ? stats : undefined }; MO.mexelAt = Date.now();
     return MO.mexel;
   }
   function paintMonra() {
@@ -192,7 +256,7 @@
     try {
       const [{ data: s }, mexel] = await Promise.all([sb.auth.getSession(), mexelState().catch(() => null)]);
       const res = await fetch(`${NX.SB_URL || 'https://yzbnxpkuhlxsuwzbjifx.supabase.co'}/functions/v1/monra`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.session?.access_token, apikey: NX.SB_KEY || 'sb_publishable_LY-EZORCvEQqW6AeQC5a8w_Z7wmeyjn' }, body: JSON.stringify({ messages: MO.msgs.slice(0, -1).slice(-10), mexel }) });
-      const left = res.headers.get('X-Monra-Left'); if (left) MO.el.querySelector('.mo-left').textContent = left + ' left today';
+      const left = res.headers.get('X-Monra-Left'); if (left) MO.el.querySelector('.mo-left').textContent = left === 'unlimited' ? 'No limit · staff' : left + ' left today';
       if (!/event-stream/.test(res.headers.get('content-type') || '')) { const j = await res.json().catch(() => ({})); throw new Error(j.error || (res.status === 404 ? 'The monra server function isn\'t deployed yet.' : 'Monra couldn\'t answer (' + res.status + ').')); }
       const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
       for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;

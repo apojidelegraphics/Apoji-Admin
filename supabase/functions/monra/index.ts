@@ -5,7 +5,7 @@
 //   · Mexel / aARgon3 (sent by the page, from the aARgon3 staff function with the admin's own sign-in): today, orders,
 //     sales, promotions, shifts, team
 // Personal details (emails, phones, passwords, tokens, keys) are left out before anything reaches the model.
-// The prompt and the daily limit (200 a day per admin by default) are in Apoji Admin → Gladius & Monra.
+// The prompt is in Apoji Admin → AI assistants. No daily limit: Monra is for staff (3.7.1).
 //   POST { messages: [{ role, content }], mexel?: {...} } → text/event-stream
 // Deploy: supabase functions deploy monra --no-verify-jwt
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
@@ -42,10 +42,9 @@ Deno.serve(async req => {
     const off = (maint || []).find((m: any) => (m.enabled === true || m.enabled === 'true') && ['monra'].includes(String(m.scope).trim().toLowerCase()));
     if (off) return json({ ok: false, error: off.message || 'Monra is down for maintenance.' });
 
-    const { data: pr } = await db.from('ai_prompts').select('prompt,daily_limit').eq('name', 'monra').maybeSingle();
-    const limit = Math.max(0, Math.min(10000, +(pr?.daily_limit ?? 200)));
-    const { data: t } = await db.rpc('ai_take', { p_ai: 'monra', p_who: 'u:' + who.user.id, p_limit: limit });
-    if (!t?.ok) return json({ ok: false, error: t?.message || `That's ${limit} questions today.` }, 429);
+    // Monra is for the Apoji Team: no daily limit (3.7.1). ai_take only counts it for "questions today".
+    const { data: pr } = await db.from('ai_prompts').select('prompt').eq('name', 'monra').maybeSingle();
+    await db.rpc('ai_take', { p_ai: 'monra', p_who: 'u:' + who.user.id, p_limit: 2000000000 });
 
     // ---------- the live state of Nexus (each part on its own: a missing table just leaves it out)
     const now = Date.now(), day = new Date(now - 864e5).toISOString(), week = new Date(now - 7 * 864e5).toISOString(), soon = new Date(now + 7 * 864e5).toISOString();
@@ -89,7 +88,7 @@ Deno.serve(async req => {
       headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://apojidelegraphics.github.io/Apoji-Admin/', 'X-Title': "Monra '28 (Apoji Admin)" },
       body: JSON.stringify({ model: 'openrouter/free', stream: true, max_tokens: 2500, messages: [{ role: 'system', content: system }, ...msgs] }) });
     if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); return json({ ok: false, error: j?.error?.message || 'The model said ' + res.status }); }
-    return new Response(res.body, { headers: { ...CORS, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Monra-Left': String(t.left ?? '') } });
+    return new Response(res.body, { headers: { ...CORS, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Monra-Left': 'unlimited' } });
   } catch (e) {
     return json({ ok: false, error: String((e as Error)?.message || e).slice(0, 300) }, 200);
   }
