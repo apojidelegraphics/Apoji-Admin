@@ -4,7 +4,7 @@ const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const pkg = JSON.parse(R('package.json')), v = R('v35.js'), sql = R('supabase/apoji-admin-3.5.sql'), admin = R('admin.js');
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓ ' + name); };
 ok('version 3.5.0, loaded after v342.js and cached', () => {
-  assert.match(pkg.version, /^3\.[56]\./); assert.ok(admin.includes("VERSION: '" + pkg.version + "'") && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('sw.js').includes("'./v35.js'") && R('README.md').includes('## 3.5.0'));   // 3.5.1 moved on
+  assert.match(pkg.version, /^3\.[567]\./); assert.ok(admin.includes("VERSION: '" + pkg.version + "'") && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('sw.js').includes("'./v35.js'") && R('README.md').includes('## 3.5.0'));   // 3.5.1 moved on
   const ix = R('index.html'); assert.ok(ix.indexOf('src="v35.js"') > ix.indexOf('src="v342.js"')); new vm.Script(v);
 });
 ok('Agent prompts is now Agent Settings', () => {

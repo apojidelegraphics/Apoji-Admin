@@ -21,7 +21,8 @@
   const size = n => !n ? '' : n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
   const ICON = e => e.kind === 'folder' ? 'folders' : /\.(png|jpe?g|gif|webp|svg|heic)$/i.test(e.name) ? 'image' : /\.(zip|dmg|exe|pkg)$/i.test(e.name) ? 'archive' : /\.(sql|js|ts|json|html|css|md|py|swift)$/i.test(e.name) ? 'terminal' : /\.(mp4|mov|m4v)$/i.test(e.name) ? 'camera' : 'doc';
   async function call(body) {
-    const { data, error } = await sb.functions.invoke('team-files', { body });
+    // 3.7.0: never spin forever (a slow or missing function used to leave only a spinner)
+    const { data, error } = await Promise.race([sb.functions.invoke('team-files', { body }), new Promise(r => setTimeout(() => r({ error: { message: 'Dropbox took too long to answer. Press ↻ to try again.' } }), 25000))]);
     if (error) throw new Error(/Failed to send|non-2xx|404|not found/i.test(error.message) ? 'The team-files server function isn\'t deployed yet: supabase functions deploy team-files --no-verify-jwt' : error.message);
     if (!data?.ok) throw new Error(data?.message || data?.error || 'Dropbox didn\'t answer.');
     return data;

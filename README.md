@@ -176,6 +176,20 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.7.0
+
+- **News** (App control): write Apoji_News articles. The site is `Nexus-28/news/`, and What's New lives there now: every Nexus update shows up on its own. Drafts, publish now or schedule, pin, tie an article to a Nexus version (the What's New pop-up in Nexus links to it as the full story), pictures and videos (uploaded to the `news` bucket), a live preview, and **Tell Nexus users** (a broadcast).
+- **Gladius & Monra**: the prompts and daily limits for Gladius o28 (Apoji_News, 55 questions a day per person) and Monra, with history and restore. The Owner and the prompt editors change them.
+- **Monra '28**: the operations AI (the old Mexel Assistant), the ◈ button at the bottom right of every page. It reads Nexus's live state on the server and Mexel's (orders, sales, promotions, shifts) through your own aARgon3 sign-in, and answers on the free Nexus key. Emails, phones and keys are left out before anything reaches the model.
+- **Fixed:** Team Files no longer slides sideways on phones, and a slow Dropbox answer shows a message instead of a spinner forever.
+
+Setup (once): run `nexus-v4.6.0.sql`, then `apoji-news-import.sql` (the old site's 37 articles), then deploy the functions:
+
+```
+supabase functions deploy monra --no-verify-jwt     # this repo
+supabase functions deploy news --no-verify-jwt      # Nexus repo
+```
+
 ## 3.6.1
 
 - **Fixed:** the Team Files search bar and buttons were squashed into a thin line (the new upload progress bar shared their style name).

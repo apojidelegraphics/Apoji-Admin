@@ -4,7 +4,7 @@ const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const pkg = JSON.parse(R('package.json')), v = R('v360.js'), tf = R('v351.js'), v35 = R('v35.js'), admin = R('admin.js'), fn = R('supabase/functions/team-files/index.ts');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('  ✓ ' + name); };
 ok('version 3.6.0, v360.js loaded after v351.js and cached', () => {
-  assert.match(pkg.version, /^3\.6\.\d+$/); assert.ok(admin.includes("VERSION: '" + pkg.version + "'") && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('sw.js').includes("'./v360.js'") && R('README.md').includes('## 3.6.0'));
+  assert.match(pkg.version, /^3\.[67]\.\d+$/); assert.ok(admin.includes("VERSION: '" + pkg.version + "'") && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('sw.js').includes("'./v360.js'") && R('README.md').includes('## 3.6.0'));
   const ix = R('index.html'); assert.ok(ix.indexOf('src="v360.js"') > ix.indexOf('src="v351.js"')); new vm.Script(v); new vm.Script(tf); new vm.Script(v35);
 });
 ok('3.6.1: the upload progress bar has its own class, so the search bar keeps its size', () => {
