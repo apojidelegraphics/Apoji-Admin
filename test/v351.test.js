@@ -4,7 +4,7 @@ const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const pkg = JSON.parse(R('package.json')), v = R('v351.js'), v35 = R('v35.js'), admin = R('admin.js'), fn = R('supabase/functions/team-files/index.ts');
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log('  ✓ ' + name); };
 ok('version 3.5.1, v351.js loaded after v35.js and cached', () => {
-  assert.match(pkg.version, /^3\.(5\.1|[67]\.\d+)$/); assert.ok(admin.includes("VERSION: '" + pkg.version + "'") && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('sw.js').includes("'./v351.js'") && R('README.md').includes('## 3.5.1'));   // 3.6.0 moved on
+  assert.ok(require('./_version').atLeast('3.5.1')); assert.ok(admin.includes("VERSION: '" + pkg.version + "'") && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('sw.js').includes("'./v351.js'") && R('README.md').includes('## 3.5.1'));   // 3.6.0 moved on
   const ix = R('index.html'); assert.ok(ix.indexOf('src="v351.js"') > ix.indexOf('src="v35.js"')); new vm.Script(v);
 });
 ok('Team Files page: in the sidebar, browse, search, download', () => {

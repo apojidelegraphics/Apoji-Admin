@@ -1,8 +1,8 @@
 // Apoji Admin 3.7.0:
-//   • 📰 News: write Apoji_News articles (the site is Nexus-28/news/, where What's New lives now). Drafts, publish now or
+//   • 📰 News: write Apoji News articles (the site is Nexus-28/news/, where What's New lives now). Drafts, publish now or
 //     later, pin, tie an article to a Nexus version (its "full story"), pictures and videos (uploaded to the "news"
 //     bucket), a live preview, and "Tell Nexus users" (a broadcast). Needs nexus-v4.6.0.sql.
-//   • ✦ Gladius & Monra: the prompts and daily limits for Gladius o28 (Apoji_News, free Nexus key, 55 a day) and Monra
+//   • ✦ Gladius & Monra: the prompts and daily limits for Gladius o28 (Apoji News, free Nexus key, 55 a day) and Monra
 //     (here), with history and restore. The Owner and the prompt editors change them.
 //   • Monra '28: the operations AI (the old Mexel Assistant), the ◈ button at the bottom right of every page. It reads
 //     Nexus's live state on the server and Mexel's (orders, sales, promotions, shifts) through your own aARgon3 sign-in.
@@ -31,7 +31,7 @@
     const all = N.list || [], q = N.q.toLowerCase();
     const shown = all.filter(a => (N.f === 'all' || stateOf(a) === N.f) && (!q || `${a.title} ${a.summary} ${a.category} ${a.version || ''} ${a.num}`.toLowerCase().includes(q)));
     const n = k => all.filter(a => stateOf(a) === k).length;
-    NX.main(`<h1>📰 News</h1><p>Articles for <a href="${SITE}" target="_blank" rel="noopener">Apoji_News</a>. Nexus updates show up there on their own (from each release); these are the stories, launches and announcements around them.</p>
+    NX.main(`<h1>📰 News</h1><p>Articles for <a href="${SITE}" target="_blank" rel="noopener">Apoji News</a>. Nexus updates show up there on their own (from each release); these are the stories, launches and announcements around them.</p>
       ${N.err ? `<div class="banner">${esc(N.err)}</div>` : ''}
       <div class="card"><div class="row" style="gap:8px;flex-wrap:wrap"><input class="field" id="nwQ" placeholder="Search articles" value="${esc(N.q)}" style="flex:1;min-width:180px">
         <span class="nw-chips">${[['all', 'All', all.length], ['live', 'Live', n('live')], ['scheduled', 'Scheduled', n('scheduled')], ['draft', 'Drafts', n('draft')]].map(([k, l, c]) => `<button class="btn sm ${N.f === k ? 'primary' : 'ghost'}" data-nwf="${k}">${l} · ${c}</button>`).join('')}</span>
@@ -64,7 +64,7 @@
             <label>Web address<input class="field" id="nwSlug" placeholder="made from the title" value="${esc(a.slug || '')}"></label>
             <label>Publish at <small class="muted">(later = scheduled)</small><input class="field" type="datetime-local" id="nwAt" value="${localDT(a.publish_at)}"></label>
           </div>
-          <label class="as-row"><input type="checkbox" id="nwPin" ${a.pinned ? 'checked' : ''}><span>Pin it to the top of Apoji_News</span></label>
+          <label class="as-row"><input type="checkbox" id="nwPin" ${a.pinned ? 'checked' : ''}><span>Pin it to the top of Apoji News</span></label>
           <h3 style="margin:14px 0 6px">Pictures & videos <small class="muted">(shown above the article)</small></h3>
           <div id="nwImgs">${(a.images || []).map((im, i) => `<div class="nw-img" data-i="${i}">${im.type === 'video' ? `<video src="${esc(im.url)}" muted preload="metadata"></video>` : `<img src="${esc(im.url)}" alt="">`}
             <div class="nw-img-f"><input class="field" data-k="caption" placeholder="Caption" value="${esc(im.caption || '')}"><input class="field" data-k="alt" placeholder="Description (for screen readers)" value="${esc(im.alt || '')}"></div><button class="btn sm ghost danger" data-rmimg="${i}">✕</button></div>`).join('')}</div>
@@ -74,10 +74,10 @@
           <textarea class="field nw-body" id="nwBody" spellcheck="true">${esc(a.body)}</textarea>
           <small class="muted" id="nwCount"></small>
         </div>
-        <div class="card nw-prev"><div class="row"><b style="flex:1">Preview</b><small class="muted">how it reads on Apoji_News</small></div><div id="nwPrev" class="nw-prev-body"></div></div>
+        <div class="card nw-prev"><div class="row"><b style="flex:1">Preview</b><small class="muted">how it reads on Apoji News</small></div><div id="nwPrev" class="nw-prev-body"></div></div>
       </div>
       <div class="nw-bar">${a.id ? '<button class="btn ghost danger" id="nwDel">Delete</button>' : ''}<span class="sp"></span>
-        ${a.id && s !== 'draft' ? '<button class="btn ghost" id="nwNotify">📡 Tell Nexus users</button>' : ''}
+        ${a.id && s !== 'draft' ? '<button class="btn ghost" id="nwNotify">📡 Tell Nexus users</button><button class="btn ghost" id="nwEmailF">✉ Email followers</button>' : ''}
         <button class="btn" id="nwDraft">${s === 'draft' ? 'Save draft' : 'Move to drafts'}</button><button class="btn primary" id="nwPub">${s === 'draft' ? (new Date(a.publish_at) > new Date() ? 'Schedule' : 'Publish') : 'Save'}</button></div>`, { cards: false });
     const read = () => {
       a.title = $('nwTitle').value.trim(); a.summary = $('nwSum').value.trim(); a.category = $('nwCat').value.trim() || 'News'; a.version = $('nwVer').value.trim().replace(/^v/i, '');
@@ -104,11 +104,12 @@
       if (e.target.id === 'nwUp') { const f = await pick(); if (f) { const url = await upload(f); if (url) { read(); a.images.push({ url, type: /^video/.test(f.type) ? 'video' : 'image', alt: '', caption: '' }); N.dirty = true; editorView(); } } return; }
       if (e.target.id === 'nwLink') { const u = await ask('Add by link', 'Picture or video address (https://…)', 'https://'); if (u && /^https:\/\//.test(u)) { read(); a.images.push({ url: u, type: /\.(mp4|webm|mov)(\?|$)/i.test(u) ? 'video' : 'image', alt: '', caption: '' }); N.dirty = true; editorView(); } return; }
       if (e.target.id === 'nwDraft' || e.target.id === 'nwPub') return save(e.target.id === 'nwPub' ? 'published' : 'draft', e.target);
-      if (e.target.id === 'nwDel') { if (!confirm(`Delete "${a.title}"? It's gone from Apoji_News at once. This can't be undone.`)) return; const { error } = await sb.rpc('admin_article_delete', { p_id: a.id }); if (error) return toast(sqlHint(error.message), true); toast('Deleted'); N.dirty = false; await loadNews(); return listView(); }
+      if (e.target.id === 'nwEmailF') return NX.newsEmail?.(a);   // 3.8.0 (v380.js)
+      if (e.target.id === 'nwDel') { if (!confirm(`Delete "${a.title}"? It's gone from Apoji News at once. This can't be undone.`)) return; const { error } = await sb.rpc('admin_article_delete', { p_id: a.id }); if (error) return toast(sqlHint(error.message), true); toast('Deleted'); N.dirty = false; await loadNews(); return listView(); }
       if (e.target.id === 'nwNotify') {
         if (!confirm(`Send a notification to every Nexus user about "${a.title}"?`)) return;
         const at = new Date(Math.max(Date.now(), Date.parse(a.publish_at) || 0));
-        const { error } = await sb.from('broadcasts').insert({ title: ('📰 ' + a.title).slice(0, 80), body: (a.summary || 'New on Apoji_News').slice(0, 300), url: SITE + '#/a/' + encodeURIComponent(a.slug), audience: 'all', max_version: '', desktop: true, phone: true, send_at: at.toISOString(), expires_at: new Date(at.getTime() + 3 * 864e5).toISOString(), created_by: A.user.id });
+        const { error } = await sb.from('broadcasts').insert({ title: ('📰 ' + a.title).slice(0, 80), body: (a.summary || 'New on Apoji News').slice(0, 300), url: SITE + '#/a/' + encodeURIComponent(a.slug), audience: 'all', max_version: '', desktop: true, phone: true, send_at: at.toISOString(), expires_at: new Date(at.getTime() + 3 * 864e5).toISOString(), created_by: A.user.id });
         return error ? toast(error.message, true) : toast('Sent. Nexus users see it within a few minutes.');
       }
     };
@@ -119,7 +120,7 @@
       const { data, error } = await sb.rpc('admin_article_save', { p: { ...a, status, reading_minutes: Math.max(1, Math.round(words(a.body) / 220)) } });
       btn.disabled = false; if (error) return toast(sqlHint(error.message), true);
       N.ed = data; N.dirty = false; await loadNews();
-      toast(status === 'draft' ? 'Saved as a draft' : stateOf(data) === 'scheduled' ? `Scheduled for ${new Date(data.publish_at).toLocaleString()}` : 'Published on Apoji_News'); editorView();
+      toast(status === 'draft' ? 'Saved as a draft' : stateOf(data) === 'scheduled' ? `Scheduled for ${new Date(data.publish_at).toLocaleString()}` : 'Published on Apoji News'); editorView();
     }
   }
   const pick = () => new Promise(res => { const f = $('nwFile'); f.value = ''; f.onchange = () => res(f.files[0] || null); f.click(); });
@@ -140,7 +141,7 @@
 
   // =========================================================== ✦ AI assistants (Gladius, Monra, Synthara)
   const G = { data: null, sel: 'gladius_single', draft: {} };
-  const ABOUT = { gladius_single: 'Apoji_News · reading one post. Its daily limit counts every Gladius question (per person).', gladius_all: 'Apoji_News · Archive Intelligence (all posts).', gladius_chronos: 'Apoji_News · the Chronos Tacticus button (added to the mode prompt).', gladius_legio: 'Apoji_News · the Legio Archivum button.', gladius_senatus: 'Apoji_News · the Senatus Sapiens button.', monra: 'Apoji Admin · Monra, the ◈ button. No daily limit: it\'s for staff.' };
+  const ABOUT = { gladius_single: 'Apoji News · reading one post. Its daily limit counts every Gladius question (per person).', gladius_all: 'Apoji News · Archive Intelligence (all posts). Its daily limit is for signed-in readers (110 by default; everyone else gets the one-article limit).', gladius_chronos: 'Apoji News · the Chronos Tacticus button (added to the mode prompt).', gladius_legio: 'Apoji News · the Legio Archivum button.', gladius_senatus: 'Apoji News · the Senatus Sapiens button.', monra: 'Apoji Admin · Monra, the ◈ button. No daily limit: it\'s for staff.' };
   const NOLIMIT = { monra: 'No daily limit (staff)' };
   async function siteAi() {
     const { data, error } = await sb.rpc('admin_ai_prompts');
@@ -148,7 +149,7 @@
     if (error) return NX.main(`<h1>✦ AI assistants</h1><div class="banner">${esc(sqlHint(error.message))}</div>`, { cards: false });
     G.data = data; const list = data.prompts || [], cur = list.find(p => p.name === G.sel) || list[0]; if (!cur) return NX.main('<h1>✦ AI assistants</h1><p class="muted">No prompts yet. Run nexus-v4.6.0.sql.</p>', { cards: false });
     if (G.sel !== '__synthara') G.sel = cur.name; const draft = G.draft[cur.name] ?? cur.prompt, use = data.usage_today || {};
-    NX.main(`<h1>✦ AI assistants</h1><p>The AIs that aren't Nexus agents: Gladius o28 on Apoji_News, Monra here in Apoji Admin and Synthara in aARgon3 (its settings live in aARgon3; you change them here through your aARgon3 sign-in). They answer on the free Nexus key with free models. Changes reach them right away.</p>
+    NX.main(`<h1>✦ AI assistants</h1><p>The AIs that aren't Nexus agents: Gladius o28 on Apoji News, Monra here in Apoji Admin and Synthara in aARgon3 (its settings live in aARgon3; you change them here through your aARgon3 sign-in). They answer on the free Nexus key with free models. Changes reach them right away.</p>
       <div class="hm-tiles"><div class="hm-tile"><b>${use.gladius || 0}</b><span>Gladius questions today</span></div><div class="hm-tile"><b>${use.monra || 0}</b><span>Monra questions today</span></div></div>
       <div class="notes"><nav>${list.filter(p => !/^synthara/.test(p.name)).map(p => `<button class="nitem ${p.name === cur.name && G.sel !== '__synthara' ? 'on' : ''}" data-ai="${esc(p.name)}"><b>${esc(p.title || p.name)}</b><small class="muted">${p.daily_limit != null ? p.daily_limit + ' a day · ' : NOLIMIT[p.name] ? 'no limit · ' : ''}${p.versions} earlier version${p.versions === 1 ? '' : 's'}</small></button>`).join('')}<button class="nitem ${G.sel === '__synthara' ? 'on' : ''}" data-ai="__synthara"><b>Synthara v28 Jubilance</b><small class="muted">aARgon3 · staff &amp; customers</small></button></nav>
         <section class="card"><h3 style="margin-top:0">${esc(cur.title || cur.name)}</h3><p class="muted">${esc(ABOUT[cur.name] || '')} Last changed ${esc(ago(cur.updated_at))}${cur.updated_by ? ' by @' + esc(cur.updated_by) : ''}.</p>

@@ -3,7 +3,7 @@ const assert = require('assert'), fs = require('fs'), path = require('path'), vm
 const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const v = R('v370.js'), admin = R('admin.js'), monra = R('supabase/functions/monra/index.ts'), sql = R('supabase/apoji-admin-3.7.1.sql');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('  ✓ ' + name); };
-ok('version 3.7.1', () => { assert.strictEqual(JSON.parse(R('package.json')).version, '3.7.1'); assert.ok(admin.includes("VERSION: '3.7.1'") && R('sw.js').includes('apoji-admin-v3.7.1') && R('README.md').includes('## 3.7.1')); new vm.Script(v); });
+ok('version 3.7.1', () => { assert.ok(require('./_version').atLeast('3.7.1')); assert.ok(R('README.md').includes('## 3.7.1')); new vm.Script(v); });
 ok('Monra: no daily limit (counted, never stopped)', () => {
   assert.match(monra, /p_limit: 2000000000/); assert.doesNotMatch(monra, /429/); assert.match(monra, /'X-Monra-Left': 'unlimited'/);
   assert.match(sql, /update public\.ai_prompts set daily_limit = null where name = 'monra'/); assert.match(v, /No limit · staff/); assert.match(v, /monra: 'No daily limit \(staff\)'/);

@@ -1030,3 +1030,11 @@ main > .card + .card { margin-top: 14px; }
 .sy-try .seg { justify-self: start; }
 .sy-out { max-height: 340px; min-height: 90px; overflow: auto; display: grid; gap: 8px; align-content: start; }
 .sy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; margin-top: 8px; }
+/* 3.8.0: Crash reports, News comments */
+.cr-list, .cm-admin { display: grid; gap: 6px; margin-top: 10px; }
+.cr-row, .cm-arow { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 4px; }
+.cr-row.open { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.cr-top { display: flex; gap: 8px; align-items: center; cursor: pointer; min-width: 0; } .cr-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cr-n { font: 700 13px var(--mono, monospace); color: var(--accent); }
+.cr-stack { margin: 6px 0 0; padding: 10px; border-radius: 10px; background: var(--panel2); font: 11.5px/1.5 var(--mono, monospace); white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; }
+.cm-abody { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }

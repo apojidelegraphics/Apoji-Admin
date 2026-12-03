@@ -4,7 +4,7 @@ const R = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const pkg = JSON.parse(R('package.json')), v = R('v370.js'), admin = R('admin.js'), fn = R('supabase/functions/monra/index.ts'), css = R('admin.css');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('  ✓ ' + name); };
 ok('version 3.7.0, markdown.js + v370.js loaded after v360.js and cached', () => {
-  assert.match(pkg.version, /^3\.7\.\d+$/); assert.ok(/VERSION: '3\.7\.\d+'/.test(admin) && /apoji-admin-v3\.7\.\d+/.test(R('sw.js')) && R('sw.js').includes("'./v370.js'") && R('sw.js').includes("'./markdown.js'") && R('README.md').includes('## 3.7.0'));
+  assert.ok(require('./_version').atLeast('3.7.0')); assert.ok(admin.includes("VERSION: '" + pkg.version + "'") && R('sw.js').includes('apoji-admin-v' + pkg.version) && R('sw.js').includes("'./v370.js'") && R('sw.js').includes("'./markdown.js'") && R('README.md').includes('## 3.7.0'));
   const ix = R('index.html'); assert.ok(ix.indexOf('src="v370.js"') > ix.indexOf('src="v360.js"') && ix.indexOf('src="markdown.js"') < ix.indexOf('src="v370.js"')); new vm.Script(v); new vm.Script(R('markdown.js'));
 });
 ok('News: list, editor, preview, pictures to the news bucket, schedule, pin, version story, tell Nexus users', () => {

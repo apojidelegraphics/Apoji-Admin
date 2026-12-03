@@ -176,6 +176,23 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.8.0
+
+With Nexus '28 4.7.0. Run `nexus-v4.7.0.sql` (Nexus repo) in the Nexus Supabase project first.
+
+- **⚠ Crash reports** (App control): what broke in Nexus and Apoji Admin. The same bug on the same version is one row with
+  a count. Open one for the stack, then mark it seen, fixed (in which version), ignored, or reopen it; add a note. Fixed
+  ones come back if they happen again. "Clean up old ones" removes fixed and ignored reports older than 30 days. Apoji
+  Admin sends its own errors here too (scrubbed: no messages, names, emails or keys).
+- **💬 News comments**: comments on Apoji News (people comment with their Nexus account). Reported ones first, with the
+  reasons; keep (clears the reports), hide, show again or delete. Tiles for signed-in readers, comments, reports,
+  reactions and readers who want emails.
+- **✉ Email followers** (News → an article): emails it to the readers who follow its topic and asked for emails, using the
+  changelog's EmailJS setup and template.
+- Apoji News is now **Apoji News**. Gladius: the "Archive Intelligence" prompt's daily limit is the one for signed-in
+  readers (110 by default).
+- Older tests check "this version or newer" (test/_version.js), so a release no longer edits them.
+
 ## 3.7.1
 
 - **Monra has no daily limit.** It's for staff, so it never stops answering (questions are still counted on the page).
@@ -189,8 +206,8 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 
 ## 3.7.0
 
-- **News** (App control): write Apoji_News articles. The site is `Nexus-28/news/`, and What's New lives there now: every Nexus update shows up on its own. Drafts, publish now or schedule, pin, tie an article to a Nexus version (the What's New pop-up in Nexus links to it as the full story), pictures and videos (uploaded to the `news` bucket), a live preview, and **Tell Nexus users** (a broadcast).
-- **AI assistants** (Gladius & Monra in 3.7.0): the prompts and daily limits for Gladius o28 (Apoji_News, 55 questions a day per person) and Monra, with history and restore. The Owner and the prompt editors change them.
+- **News** (App control): write Apoji News articles. The site is `Nexus-28/news/`, and What's New lives there now: every Nexus update shows up on its own. Drafts, publish now or schedule, pin, tie an article to a Nexus version (the What's New pop-up in Nexus links to it as the full story), pictures and videos (uploaded to the `news` bucket), a live preview, and **Tell Nexus users** (a broadcast).
+- **AI assistants** (Gladius & Monra in 3.7.0): the prompts and daily limits for Gladius o28 (Apoji News, 55 questions a day per person) and Monra, with history and restore. The Owner and the prompt editors change them.
 - **Monra '28**: the operations AI (the old Mexel Assistant), the ◈ button at the bottom right of every page. It reads Nexus's live state on the server and Mexel's (orders, sales, promotions, shifts) through your own aARgon3 sign-in, and answers on the free Nexus key. Emails, phones and keys are left out before anything reaches the model.
 - **Fixed:** Team Files no longer slides sideways on phones, and a slow Dropbox answer shows a message instead of a spinner forever.
 
