@@ -1,6 +1,9 @@
 /* Generated from the Nexus '28 Mac app by scripts/sync-companion.js — edit the original, not this copy. */
 // Nexus orb — a glass sphere with flowing light inside, one thin orbit ring, and a soft halo.
-// NexusOrb.create(canvas, { color, minimal, skin }) → { pulse, setLevel, setMode, setColor, setSkin, stop }
+// NexusOrb.create(canvas, { color, minimal, skin, detail, label }) → { pulse, setLevel, setMode, setColor, setSkin, setDetail, setLabel, stop }
+// 4.8.0 "Jarvis": detail (default on; off = the Classic orb) adds a tick ring, a counter-turning dashed ring, segment arcs that
+//   light up while thinking, orbiting particles with trails, speaking waves, listening pulses, an 'error' mode and a ring label.
+//   New skins: arc · globe · gyro · singularity · neural · sonar · storm · halo. Drawing pauses while the page is hidden.
 // Skins (v1.7, unlocked with points): aurora · reactor · nebula · pulse · prism · pixel · eclipse · overlord (v1.8)
 //   v3.2: hologram (a calm wireframe globe in the agent's color, for points) and crucible (Axiom's own: a jagged, molten red-gold
 //   lattice that strains against its shell; never sold for points). Both are drawn as real 3D point clouds.
@@ -43,6 +46,11 @@
     window.addEventListener('resize', fit);
 
     let energy = 0, target = 0, level = 0, t = 0, mode = 'idle', spin = 0, skin = opts.skin || 'aurora', running = true;
+    let detail = opts.detail !== false, label = String(opts.label || ''), errT = 0;
+    // 4.8.0 detail layer state
+    const motes = Array.from({ length: 14 }, (_, i) => ({ a: i / 14 * 6.28, r: .36 + Math.random() * .1, v: .2 + Math.random() * .5, tr: [] }));
+    const bolts = [];
+    const sonarPings = Array.from({ length: 5 }, () => ({ a: Math.random() * 6.28, r: .2 + Math.random() * .7, life: Math.random() }));
     const stars = Array.from({ length: 34 }, (_, i) => ({ a: Math.random() * Math.PI * 2, r: .15 + Math.random() * .8, s: .2 + Math.random() * .8, z: Math.random() }));
     let pix = null;
     // v3.2 3D point clouds: an even spread of points over a sphere (Fibonacci), each with its own jitter and phase
@@ -52,6 +60,11 @@
     });
     const nearest = (pts, k) => pts.map((p, i) => pts.map((q, j) => [j, (p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (p.z - q.z) ** 2]).filter(x => x[0] > i).sort((a, b) => a[1] - b[1]).slice(0, k).map(x => x[0]));
     const crucible = fib(110, .34), crucibleLinks = nearest(crucible, 3);
+    const globe = fib(260, 0), neural = fib(48, .5), neuralLinks = nearest(neural, 3);
+    // 3.13 Circuit traces: right-angle paths from the middle chip out toward the rim (unit coordinates)
+    const circuit = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2 + .2, pts = [[Math.cos(a) * .18, Math.sin(a) * .18]]; let [x, y] = pts[0];
+      for (let k = 0; k < 3; k++) { const horiz = (i + k) % 2 === 0, d = .16 + ((i * 7 + k * 3) % 5) * .04; if (horiz) x += Math.sign(Math.cos(a)) * d; else y += Math.sign(Math.sin(a)) * d; const m = Math.hypot(x, y); if (m > .86) { x *= .86 / m; y *= .86 / m; } pts.push([x, y]); }
+      return pts; });
     const embers = Array.from({ length: 26 }, () => ({ a: Math.random() * 6.28, d: Math.random(), v: .3 + Math.random() * .7 }));
     // rotate around Y then X, return screen x/y and depth (0 back … 1 front)
     const proj = (p, cx, cy, R, ry, rx, k = 1) => {
@@ -75,7 +88,10 @@
     }
 
     function frame() {
+      // 4.8.0: nothing to see while the window is hidden, so check back twice a second instead of drawing 60 times
+      if (typeof document !== 'undefined' && document.hidden) { if (running && canvas.isConnected !== false) setTimeout(frame, 500); return; }
       t += 1 / 60;
+      if (mode === 'error') errT = 1; else errT *= .96;
       for (let i = 0; i < 3; i++) rgb[i] += (goal[i] - rgb[i]) * .08;
       if (mode === 'thinking') target = Math.max(target, .45 + Math.sin(t * 6) * .12);
       if (mode === 'speaking') target = Math.max(target, .35 + level * .7);
@@ -84,7 +100,9 @@
       target *= .94; level *= .88;
       const e = energy;
       const base = skin === 'prism' ? shiftHue(rgb, (t * 45) % 360) : skin === 'overlord' ? [255, 40 + e * 30, 30] : skin === 'crucible' ? [255, 70 + e * 60, 28] : rgb;   // v3.3: hologram follows the agent's color
-      const c1 = base, c2 = shiftHue(base, skin === 'prism' ? 120 : 38), c3 = shiftHue(base, skin === 'prism' ? -120 : -42);
+      const fl = errT > .02 ? errT * (.75 + .25 * (Math.random() < .12 ? 0 : 1)) : 0;   // 4.8.0 error: a red flicker
+      const tint = fl ? base.map((v, i) => v + ([255, 50, 60][i] - v) * fl) : base;
+      const c1 = tint, c2 = shiftHue(tint, skin === 'prism' ? 120 : 38), c3 = shiftHue(tint, skin === 'prism' ? -120 : -42);
 
       ctx.setTransform(D, 0, 0, D, 0, 0);
       ctx.clearRect(0, 0, W, W);
@@ -121,6 +139,64 @@
       ctx.beginPath(); ctx.arc(dx, dy, 1.8, 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0;
 
+
+      // 4.8.0 Detailed orb: instrument rings around the sphere (the Classic orb skips all of this)
+      if (detail && !minimal) {
+        const tick = W * .47, thinking = mode === 'thinking' ? 1 : 0;
+        // tick ring: 72 marks, every 6th long; a slow sweep brightens the marks it passes
+        ctx.lineCap = 'butt';
+        for (let k = 0; k < 72; k++) {
+          const a = k / 72 * Math.PI * 2 - spin * .25, long = k % 6 === 0;
+          const sweep = Math.max(0, Math.cos(a - t * .8)) ** 6;
+          ctx.strokeStyle = rgba(c1, .12 + sweep * .55 + e * .1); ctx.lineWidth = long ? 1.4 : .8;
+          const r0 = tick - (long ? W * .022 : W * .011);
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * tick, cy + Math.sin(a) * tick); ctx.stroke();
+        }
+        // counter-turning dashed ring
+        ctx.save(); ctx.setLineDash([W * .006, W * .014]); ctx.lineDashOffset = -spin * W * .08;
+        ctx.strokeStyle = rgba(c2, .28 + e * .2); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, W * .385, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        // six segment arcs: dim at rest, they light up one after another while thinking
+        for (let k = 0; k < 6; k++) {
+          const a0 = k / 6 * Math.PI * 2 + spin * .6 + .08, lit = thinking ? Math.max(0, Math.sin(t * 5 - k * 1.05)) : e * .5;
+          ctx.strokeStyle = rgba(k % 2 ? c2 : c1, .14 + lit * .75); ctx.lineWidth = 2.4 + lit * 1.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.arc(cx, cy, W * .405, a0, a0 + .78); ctx.stroke();
+        }
+        // orbiting motes with short light trails
+        for (const m of motes) {
+          m.a += (m.v * .012) * (1 + e * 2.5 + thinking * 1.5);
+          const x = cx + Math.cos(m.a) * W * m.r, y = cy + Math.sin(m.a) * W * m.r * .96;
+          m.tr.push([x, y]); if (m.tr.length > 9) m.tr.shift();
+          for (let j = 1; j < m.tr.length; j++) { ctx.strokeStyle = rgba(c1, j / m.tr.length * (.35 + e * .4)); ctx.lineWidth = j / m.tr.length * 1.6; ctx.beginPath(); ctx.moveTo(m.tr[j - 1][0], m.tr[j - 1][1]); ctx.lineTo(m.tr[j][0], m.tr[j][1]); ctx.stroke(); }
+          ctx.fillStyle = rgba(mixWhite(c1, .5), .7 + e * .3); ctx.beginPath(); ctx.arc(x, y, 1.1 + e, 0, Math.PI * 2); ctx.fill();
+        }
+        // speaking: an equalizer of bars standing on the sphere
+        if (mode === 'speaking' || (mode !== 'listening' && e > .55)) {
+          const n = 64;
+          for (let k = 0; k < n; k++) {
+            const a = k / n * Math.PI * 2, h = W * (.008 + (level * .9 + e * .25) * (.5 + .5 * Math.sin(t * 9 + k * 1.7) * Math.sin(t * 3.1 + k * .6)) * .06);
+            ctx.strokeStyle = rgba(k % 2 ? c1 : c2, .5 + e * .4); ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+            const r0 = R * 1.08;
+            ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * (r0 + h), cy + Math.sin(a) * (r0 + h)); ctx.stroke();
+          }
+        }
+        // listening: rings that fall inward toward the sphere
+        if (mode === 'listening') {
+          for (let k = 0; k < 3; k++) { const p = 1 - ((t * .7 + k / 3) % 1);
+            ctx.strokeStyle = rgba(c2, (1 - p) * (.35 + level * .6)); ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(cx, cy, R * 1.05 + (W * .38 - R) * p, 0, Math.PI * 2); ctx.stroke(); }
+        }
+        // the label written around the ring (agent name · status)
+        if (label) {
+          ctx.save(); ctx.font = `600 ${Math.max(8, W * .028)}px ui-monospace, Menlo, monospace`; ctx.fillStyle = rgba(c1, .75); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const txt = label.toUpperCase(), lr = W * .428, step = Math.max(8, W * .028) * .9 / lr;
+          let a = -Math.PI / 2 - (txt.length - 1) * step / 2;
+          for (const ch of txt) { ctx.save(); ctx.translate(cx + Math.cos(a) * lr, cy + Math.sin(a) * lr); ctx.rotate(a + Math.PI / 2); ctx.fillText(ch, 0, 0); ctx.restore(); a += step; }
+          ctx.restore();
+        }
+        ctx.lineCap = 'butt';
+      }
+
       // Pulse skin: sonar rings drifting out from the sphere
       if (skin === 'pulse') {
         for (let k = 0; k < 3; k++) {
@@ -140,7 +216,7 @@
       ctx.save();
       ctx.beginPath(); ctx.arc(cx, cy, R * .98, 0, Math.PI * 2); ctx.clip();
       ctx.globalCompositeOperation = 'lighter';
-      const layers = skin === 'reactor' || skin === 'overlord' || skin === 'crucible' || skin === 'hologram' ? [] : [[c1, 0, .62, .9], [c2, 2.1, .52, .7], [c3, 4.2, .48, .65]];
+      const layers = ['reactor', 'overlord', 'crucible', 'hologram', 'tide', 'vortex', 'circuit', 'solar', 'ember', 'crystal', 'quasar', 'glyph', 'arc', 'globe', 'gyro', 'singularity', 'neural', 'sonar', 'halo'].includes(skin) ? [] : [[c1, 0, .62, .9], [c2, 2.1, .52, .7], [c3, 4.2, .48, .65]];
       const dim = skin === 'eclipse' ? .18 : 1;
       if (skin === 'reactor') {
         // Arc-reactor: concentric rings, rotating spokes, hot core
@@ -216,6 +292,85 @@
           ctx.fillStyle = `rgba(255,${200 - m.d * 120 | 0},60,${(1 - m.d) * (.5 + e * .4)})`; ctx.beginPath(); ctx.arc(x, y, (.8 + (1 - m.d)) * sc, 0, Math.PI * 2); ctx.fill();
         }
       }
+      // 3.13 Tide: water fills the sphere; the level and the waves rise when Nexus listens or speaks
+      if (skin === 'tide') {
+        const lvl = cy + R * (.35 - e * .45);
+        for (let k = 0; k < 3; k++) {
+          ctx.fillStyle = rgba(k === 0 ? c1 : k === 1 ? c2 : c3, .28 - k * .06);
+          ctx.beginPath(); ctx.moveTo(cx - R, cy + R);
+          for (let x = -R; x <= R; x += 3) ctx.lineTo(cx + x, lvl + k * R * .08 + Math.sin(x / R * (3 + k) + t * (1.4 + k * .5) * (1 + e * 1.5)) * R * (.05 + e * .07));
+          ctx.lineTo(cx + R, cy + R); ctx.closePath(); ctx.fill();
+        }
+        for (const st of stars) { st.a += .01 + st.s * .01; const x = cx + Math.cos(st.a * 7) * R * st.r * .8, y = cy + R - ((t * (.15 + st.s * .2) + st.z) % 1) * (cy + R - lvl); ctx.fillStyle = rgba(mixWhite(c1, .6), .35); ctx.beginPath(); ctx.arc(x, y, .7 + st.z, 0, Math.PI * 2); ctx.fill(); }
+      }
+      // 3.13 Vortex: a small spiral galaxy turning around a bright core; it spins up while Nexus works
+      if (skin === 'vortex') {
+        for (let arm = 0; arm < 3; arm++) for (let k = 0; k < 60; k++) {
+          const p = k / 60, a = spin * (1.2 + e * 2) + arm * Math.PI * 2 / 3 + p * 5.2, r = R * (.08 + p * .9);
+          ctx.fillStyle = rgba(p < .3 ? mixWhite(c1, .6) : arm % 2 ? c2 : c1, (1 - p) * (.55 + e * .35));
+          ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .82, (1 - p) * R * .06 + .6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // 3.13 Circuit: traces on a chip; pulses of light run along them, faster as energy rises
+      if (skin === 'circuit') {
+        ctx.lineWidth = Math.max(1, R * .025); ctx.lineCap = 'round';
+        circuit.forEach((tr, i) => {
+          ctx.strokeStyle = rgba(c1, .22); ctx.beginPath(); tr.forEach(([x, y], j) => { const X = cx + x * R, Y = cy + y * R; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke();
+          const p = ((t * (.25 + e * .8) + i * .17) % 1), seg = Math.min(tr.length - 2, Math.floor(p * (tr.length - 1))), f = p * (tr.length - 1) - seg;
+          const [x0, y0] = tr[seg], [x1, y1] = tr[seg + 1], X = cx + (x0 + (x1 - x0) * f) * R, Y = cy + (y0 + (y1 - y0) * f) * R;
+          const g = ctx.createRadialGradient(X, Y, 0, X, Y, R * .14); g.addColorStop(0, rgba(mixWhite(c1, .5), .9)); g.addColorStop(1, rgba(c1, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R * .14, 0, Math.PI * 2); ctx.fill();
+          const [ex, ey] = tr[tr.length - 1]; ctx.fillStyle = rgba(c1, .6); ctx.beginPath(); ctx.arc(cx + ex * R, cy + ey * R, R * .035, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.strokeStyle = rgba(c1, .5 + e * .4); ctx.lineWidth = Math.max(1, R * .03); ctx.strokeRect(cx - R * .18, cy - R * .18, R * .36, R * .36);
+      }
+      // 3.13 Solar: a small sun with a turning surface and flares that leap off it when Nexus speaks
+      if (skin === 'solar') {
+        const hot = [255, 170 + e * 60 | 0, 60];
+        const sun = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); sun.addColorStop(0, `rgba(255,245,210,${.95})`); sun.addColorStop(.45, rgba(hot, .9)); sun.addColorStop(1, rgba([255, 80, 30], .55)); ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+        for (const st of stars) { const a = st.a + spin * .3, rr = R * st.r * .9, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr * .9; ctx.fillStyle = `rgba(255,${120 + st.z * 80 | 0},40,${.25 + .2 * Math.sin(t * 3 + st.a * 5)})`; ctx.beginPath(); ctx.arc(x, y, R * (.04 + st.z * .05), 0, Math.PI * 2); ctx.fill(); }
+      }
+      // 4.0 Ember: a bed of glowing coals at the bottom with sparks rising off it; they flare when Nexus speaks
+      if (skin === 'ember') {
+        const hot = [255, 120 + e * 70 | 0, 40];
+        const bed = ctx.createRadialGradient(cx, cy + R * .9, 0, cx, cy + R * .9, R * 1.1); bed.addColorStop(0, rgba([255, 230, 170], .85)); bed.addColorStop(.35, rgba(hot, .7)); bed.addColorStop(1, rgba([120, 20, 10], 0));
+        ctx.fillStyle = bed; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        for (const st of stars) {
+          const life = (t * (.18 + st.s * .25) * (1 + e * 1.5) + st.z) % 1, x = cx + Math.sin(st.a * 9 + t * (1 + st.s)) * R * .55 * st.r + Math.cos(st.a) * R * .3, y = cy + R * .85 - life * R * 1.7;
+          ctx.fillStyle = `rgba(255,${200 - life * 140 | 0},${90 - life * 80 | 0},${(1 - life) * (.7 + e * .3)})`; ctx.beginPath(); ctx.arc(x, y, (1 - life) * (R * .03) + .6, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // 4.0 Crystal: a slowly turning faceted gem; facets catch the light as it turns
+      if (skin === 'crystal') {
+        const n = 7, ry = spin * .5;
+        const top = [0, -1.05, 0], bot = [0, 1.05, 0], ring = Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2 + ry; return [Math.cos(a) * .82, -.15, Math.sin(a) * .82]; });
+        const P = ([x, y, z]) => [cx + x * R * .9, cy + y * R * .9, z];
+        const tri = (a, b, c, k) => { const [ax, ay, az] = P(a), [bx, by, bz] = P(b), [qx, qy, qz] = P(c), z = (az + bz + qz) / 3; if (z < -.15) return;
+          const lit = .25 + .55 * Math.max(0, Math.sin(k * 1.7 + t * .8)) * (z + .4) + e * .25;
+          ctx.fillStyle = rgba(k % 2 ? c1 : mixWhite(c1, .35), Math.min(.85, lit * .55)); ctx.strokeStyle = rgba(mixWhite(c1, .6), .35 + e * .3); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(qx, qy); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+        for (let k = 0; k < n; k++) { const a = ring[k], b = ring[(k + 1) % n]; tri(top, a, b, k); tri(bot, a, b, k + n); }
+      }
+      // 4.0 Quasar: a bright disc seen at an angle with two jets shooting out of the poles; the jets lengthen while it works
+      if (skin === 'quasar') {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.5);
+        for (let k = 0; k < 4; k++) { ctx.strokeStyle = rgba(k % 2 ? c2 : c1, .55 - k * .1 + e * .2); ctx.lineWidth = R * (.08 - k * .015); ctx.beginPath(); ctx.ellipse(0, 0, R * (.35 + k * .17), R * (.09 + k * .045), 0, spin * (k % 2 ? -1 : 1), spin * (k % 2 ? -1 : 1) + Math.PI * 1.6); ctx.stroke(); }
+        const jl = R * (.75 + e * .5 + Math.sin(t * 3) * .05);
+        for (const d of [-1, 1]) { const g = ctx.createLinearGradient(0, 0, 0, d * jl); g.addColorStop(0, rgba(mixWhite(c1, .7), .9)); g.addColorStop(1, rgba(c1, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-R * .05, 0); ctx.lineTo(R * .05, 0); ctx.lineTo(R * .015, d * jl); ctx.lineTo(-R * .015, d * jl); ctx.closePath(); ctx.fill(); }
+        ctx.restore();
+      }
+      // 4.0 Glyph: columns of small glowing marks rain down inside the glass, quicker as energy rises
+      if (skin === 'glyph') {
+        const cols = 11, cw = R * 2 / cols;
+        ctx.font = `${Math.max(6, cw * .95) | 0}px ui-monospace, Menlo, monospace`; ctx.textAlign = 'center';
+        for (let k = 0; k < cols; k++) {
+          const speed = .35 + ((k * 37) % 11) / 11 * .5, head = ((t * speed * (1 + e * 1.8) + k * .29) % 1.4) * R * 2.4 - R * .2;
+          for (let j = 0; j < 9; j++) {
+            const y = cy - R + head - j * cw * 1.05; if (y < cy - R - cw || y > cy + R + cw) continue;
+            const ch = '01<>[]{}+=*#'[(k * 7 + j * 3 + (t * 6 | 0)) % 12];
+            ctx.fillStyle = rgba(j === 0 ? mixWhite(c1, .75) : c1, (1 - j / 9) * (.75 + e * .25)); ctx.fillText(ch, cx - R + cw * (k + .5), y);
+          }
+        }
+      }
       if (skin === 'nebula') {
         for (const st of stars) {
           st.a += (.004 + st.s * .01) * (1 + e * 2);
@@ -223,6 +378,73 @@
           ctx.fillStyle = rgba(st.z > .5 ? c2 : [255, 255, 255], .35 + .5 * Math.abs(Math.sin(t * 2 + st.a * 3)));
           ctx.beginPath(); ctx.arc(x, y, .6 + st.z * 1.2, 0, Math.PI * 2); ctx.fill();
         }
+      }
+
+      // ===== 4.8.0 skins =====
+      if (skin === 'arc') {
+        // Arc Reactor: a triangle core inside ten glowing coil segments, with a bright ring that hums when it speaks
+        const hum = .5 + .5 * Math.sin(t * 14) * e;
+        for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 - Math.PI / 2;
+          ctx.strokeStyle = rgba(mixWhite(c1, .3), .55 + e * .35); ctx.lineWidth = R * .13; ctx.beginPath(); ctx.arc(cx, cy, R * .66, a + .06, a + Math.PI / 5 - .06); ctx.stroke(); }
+        ctx.strokeStyle = rgba(mixWhite(c1, .6), .7 + hum * .3); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R * .5, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = rgba(c1, .5); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R * .86, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = rgba(mixWhite(c1, .7), .5 + e * .4); ctx.beginPath();
+        for (let k = 0; k < 3; k++) { const a = -Math.PI / 2 + k * 2.094; ctx[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * R * .34, cy + Math.sin(a) * R * .34); }
+        ctx.closePath(); ctx.fill();
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .55); g.addColorStop(0, `rgba(255,255,255,${.6 + e * .4})`); g.addColorStop(1, rgba(c1, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * .55, 0, Math.PI * 2); ctx.fill();
+      }
+      if (skin === 'globe') {
+        // Holo globe: a turning point sphere with latitude lines and blips that ping on its surface
+        const ry = t * .35 + spin * .2, rx = -.35;
+        for (const p of globe) { const [x, y, z] = proj(p, cx, cy, R * .9, ry, rx); ctx.fillStyle = rgba(z > .5 ? mixWhite(c1, .3) : c1, .08 + z * .7); ctx.fillRect(x - .7, y - .7, 1.4 + z, 1.4 + z); }
+        for (let k = -2; k <= 2; k++) { const yy = k / 3; ctx.strokeStyle = rgba(c1, .18); ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(cx, cy + yy * R * .9 * Math.cos(rx), R * .9 * Math.sqrt(1 - yy * yy), R * .9 * Math.sqrt(1 - yy * yy) * Math.abs(Math.sin(rx)), 0, 0, Math.PI * 2); ctx.stroke(); }
+        for (let k = 0; k < 4; k++) { const p = globe[(k * 61 + (t * .5 | 0) * 17) % globe.length], [x, y, z] = proj(p, cx, cy, R * .9, ry, rx); if (z < .5) continue; const q = (t * .9 + k * .25) % 1;
+          ctx.strokeStyle = rgba(c2, (1 - q) * .9); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 2 + q * R * .18, 0, Math.PI * 2); ctx.stroke(); }
+      }
+      if (skin === 'gyro') {
+        // Gyroscope: three rings tumbling on different axes around a bright bead
+        [[t * .7, .2, c1], [t * -.5, 1.2, c2], [t * .4 + 1, 2.2, c3]].forEach(([a, tilt, c], i) => {
+          const sq = Math.abs(Math.cos(a * (1 + e)));
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(tilt + t * .1 * (i - 1));
+          ctx.strokeStyle = rgba(c, .5 + e * .4); ctx.lineWidth = 1.8 - i * .3; ctx.beginPath(); ctx.ellipse(0, 0, R * (.82 - i * .14), R * (.82 - i * .14) * Math.max(.06, sq), 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore(); });
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * .22); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, rgba(c1, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * .22, 0, Math.PI * 2); ctx.fill();
+      }
+      if (skin === 'singularity') {
+        // Singularity: a black hole. Light spirals in to an event horizon that swells while it thinks
+        for (let k = 0; k < 90; k++) { const f = ((k / 90 + t * .05) % 1), a = k * 2.4 + t * (1.5 + (1 - f) * 2), r = R * (.25 + f * .75);
+          ctx.fillStyle = rgba(k % 3 ? c1 : mixWhite(c2, .4), f * .9); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .42, .6 + f * 1.3, 0, Math.PI * 2); ctx.fill(); }
+        const hz = R * (.24 + e * .08); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cx, cy, hz, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = rgba(mixWhite(c1, .6), .8); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, hz * 1.08, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (skin === 'neural') {
+        // Neural: a turning web of nodes; signals race along the links, faster while it thinks
+        const ry = t * .25, rx = Math.sin(t * .2) * .4, P = neural.map(p => proj(p, cx, cy, R * .82, ry, rx, p.j * .95));
+        neuralLinks.forEach((ls, i) => ls.forEach(j => { const a = P[i], b = P[j], z = (a[2] + b[2]) / 2; ctx.strokeStyle = rgba(c1, .08 + z * .3); ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          const q = (t * (.6 + e * 1.6) + neural[i].ph) % 1; if ((i + j) % 3 === 0) { ctx.fillStyle = rgba(mixWhite(c2, .5), z * .9); ctx.beginPath(); ctx.arc(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, 1.3, 0, Math.PI * 2); ctx.fill(); } }));
+        P.forEach(([x, y, z], i) => { ctx.fillStyle = rgba(z > .55 ? mixWhite(c1, .4) : c1, .25 + z * .7); ctx.beginPath(); ctx.arc(x, y, 1 + z * 2 + (Math.sin(t * 3 + neural[i].ph) > .9 ? 1.5 : 0), 0, Math.PI * 2); ctx.fill(); });
+      }
+      if (skin === 'sonar') {
+        // Sonar: a radar screen. A sweeping beam paints blips that fade until it comes round again
+        for (let k = 1; k <= 3; k++) { ctx.strokeStyle = rgba(c1, .25); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R * k / 3.2, 0, Math.PI * 2); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+        const sw = t * (1.2 + e * 1.5);
+        if (ctx.createConicGradient) { const g = ctx.createConicGradient(sw - .9, cx, cy); g.addColorStop(0, rgba(c1, 0)); g.addColorStop(.143, rgba(c1, .55)); g.addColorStop(.1431, rgba(c1, 0)); g.addColorStop(1, rgba(c1, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); }
+        for (const b of sonarPings) { const d = (((sw % 6.283) - b.a) % 6.283 + 6.283) % 6.283; if (d < .05) b.life = 1; b.life *= .985;
+          ctx.fillStyle = rgba(mixWhite(c1, .5), b.life); ctx.beginPath(); ctx.arc(cx + Math.cos(b.a) * R * b.r, cy + Math.sin(b.a) * R * b.r, 2.2, 0, Math.PI * 2); ctx.fill(); }
+      }
+      if (skin === 'halo') {
+        // Halo: calm and minimal. One bright ring that breathes, a soft glow and nothing else
+        const r = R * (.62 + Math.sin(t * 1.2) * .03 + e * .1);
+        ctx.shadowColor = rgba(c1, 1); ctx.shadowBlur = 16 + e * 20; ctx.strokeStyle = rgba(mixWhite(c1, .4), .9); ctx.lineWidth = 2.4 + e * 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0;
+      }
+      if (skin === 'storm') {
+        // Storm (Flash): the aurora churns faster and lightning forks across the inside of the sphere
+        if (Math.random() < .03 + e * .2) { let x = cx + (Math.random() - .5) * R * .6, y = cy - R * .9; const path = [[x, y]]; while (y < cy + R * .8) { x += (Math.random() - .5) * R * .35; y += R * (.1 + Math.random() * .12); path.push([x, y]); } bolts.push({ path, life: 1 }); }
+        for (let i = bolts.length - 1; i >= 0; i--) { const b = bolts[i]; b.life -= .09; if (b.life <= 0) { bolts.splice(i, 1); continue; }
+          ctx.strokeStyle = rgba(mixWhite(c1, .7), b.life); ctx.lineWidth = 1.6; ctx.shadowColor = rgba(c1, 1); ctx.shadowBlur = 10;
+          ctx.beginPath(); b.path.forEach(([x, y], k) => ctx[k ? 'lineTo' : 'moveTo'](x, y)); ctx.stroke(); ctx.shadowBlur = 0; }
       }
       layers.forEach(([c, off, size, alpha], i) => {
         alpha *= dim;
@@ -237,11 +459,23 @@
       });
       // White core breathes with energy
       const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * (.35 + e * .25));
-      core.addColorStop(0, `rgba(255,255,255,${(.55 + e * .4) * (skin === 'eclipse' ? .08 : skin === 'overlord' ? .25 : skin === 'crucible' ? .25 * Math.min(1, R / 60) : skin === 'hologram' ? .12 : skin === 'reactor' ? 1.1 : 1)})`);
+      core.addColorStop(0, `rgba(255,255,255,${(.55 + e * .4) * (skin === 'eclipse' || skin === 'singularity' ? .08 : skin === 'halo' || skin === 'sonar' ? .1 : skin === 'globe' || skin === 'neural' || skin === 'gyro' ? .2 : skin === 'arc' ? .9 : skin === 'overlord' ? .25 : skin === 'crucible' ? .25 * Math.min(1, R / 60) : skin === 'hologram' ? .12 : skin === 'reactor' ? 1.1 : skin === 'glyph' ? .15 : skin === 'crystal' ? .45 : 1)})`);
       core.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
+      // 3.13 Solar: flares outside the sphere
+      if (skin === 'solar') {
+        for (let k = 0; k < 5; k++) { const a = k * 1.256 + t * .15, h = R * (.12 + (.5 + .5 * Math.sin(t * 1.3 + k * 2)) * (.12 + e * .35));
+          const g = ctx.createRadialGradient(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 0, cx + Math.cos(a) * R, cy + Math.sin(a) * R, h); g.addColorStop(0, `rgba(255,190,80,${.55 + e * .3})`); g.addColorStop(1, 'rgba(255,90,30,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R, cy + Math.sin(a) * R, h, 0, Math.PI * 2); ctx.fill(); }
+      }
+      if (skin === 'singularity') {
+        // the accretion disk crosses in front of the sphere
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createLinearGradient(cx - R * 1.45, cy, cx + R * 1.45, cy); g.addColorStop(0, rgba(c1, 0)); g.addColorStop(.5, rgba(mixWhite(c1, .5), .55 + e * .35)); g.addColorStop(1, rgba(c1, 0));
+        ctx.strokeStyle = g; ctx.lineWidth = 2 + e * 2; ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.4, R * .2, -.12, 0, Math.PI); ctx.stroke(); ctx.restore();
+      }
       // Glass rim + specular highlight
       ctx.lineWidth = skin === 'eclipse' ? 2.6 : 1.2;
       ctx.strokeStyle = rgba(c1, .55 + e * .35);
@@ -275,10 +509,22 @@
       setMode(m) { mode = m; },
       setColor(hex, instant) { goal = hexToRgb(hex); if (instant) rgb = goal.slice(); },
       setSkin(s) { skin = s || 'aurora'; },
+      setDetail(on) { detail = !!on; },
+      setLabel(txt) { label = String(txt || '').slice(0, 40); },
       stop() { running = false; },
       refit: fit
     };
   }
 
-  window.NexusOrb = { create };
+  // 4.8.0 signature orbs: each agent's own look (turned on in Settings → Appearance → Orb). Axiom always wears Crucible.
+  const SIGNATURE = { solis: 'solar', neodela: 'nebula', flash: 'storm', lyte: 'halo', paragon: 'arc' };
+  const SKINS_480 = ['arc', 'globe', 'gyro', 'singularity', 'neural', 'sonar', 'storm', 'halo'];
+  // the skin to draw for an agent: Crucible for Axiom, the agent's signature (if that's on), else your own skin
+  function skinFor(p, settings = {}, skinsOn = true) {
+    if (p?.apex) return 'crucible';
+    if (settings.signatureOrbs && SIGNATURE[p?.id]) return SIGNATURE[p.id];
+    return skinsOn ? settings.orbSkin || 'aurora' : 'aurora';
+  }
+  const detailOn = settings => (settings || {}).orbStyle !== 'classic';
+  window.NexusOrb = { create, skinFor, detailOn, SIGNATURE, SKINS_480 };
 })();

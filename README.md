@@ -176,6 +176,14 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.8.1
+
+With Nexus '28 4.8.0. Run `nexus-v4.8.0.sql` (Nexus repo) in the Nexus Supabase project so the new skins can be bought.
+
+- The Cirkts shop list and the orb drawings match Nexus '28 4.8.0: eight new orb skins (Halo, Sonar, Gyroscope, Holo
+  Globe, Neural, Arc Reactor, Storm, Singularity) show with their real look and price in profile cards and when you grant
+  items, and the orbs here get the new detailed rings.
+
 ## 3.8.0
 
 With Nexus '28 4.7.0. Run `nexus-v4.7.0.sql` (Nexus repo) in the Nexus Supabase project first.

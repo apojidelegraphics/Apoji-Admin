@@ -20,6 +20,8 @@
     ['skin:reactor', 'Reactor', 100], ['skin:nebula', 'Nebula', 250], ['skin:pulse', 'Pulse', 500], ['skin:tide', 'Tide', 600], ['skin:prism', 'Prism', 750], ['skin:ember', 'Ember', 900], ['skin:pixel', 'Pixel', 1000],
     ['skin:vortex', 'Vortex', 1250], ['skin:crystal', 'Crystal', 1400], ['skin:eclipse', 'Eclipse', 1500], ['skin:circuit', 'Circuit', 1750], ['skin:overlord', 'Overlord', 2000], ['skin:quasar', 'Quasar', 2250],
     ['skin:solar', 'Solar', 2500], ['skin:glyph', 'Glyph', 2750], ['skin:hologram', 'Hologram', 3000],
+    ['skin:halo', 'Halo', 150], ['skin:sonar', 'Sonar', 400], ['skin:gyro', 'Gyroscope', 800], ['skin:globe', 'Holo Globe', 1100], ['skin:neural', 'Neural', 1600],   // 4.8.0
+    ['skin:arc', 'Arc Reactor', 2000], ['skin:storm', 'Storm', 2400], ['skin:singularity', 'Singularity', 3500],
     ['pframe:sakura', 'Blossom', 750], ['pframe:aurora', 'Aurora veil', 1100], ['ptheme:frost', 'Frozen', 350], ['effect:petals', 'Falling petals', 650],   // 4.0.6: so every set matches
     ['frame:mine', 'Make your own', 0], ['pframe:mine', 'Make your own', 0], ['effect:mine', 'Make your own', 0],   // 4.0.6 beta: built in the shop
     // 4.1.0: banners that move
