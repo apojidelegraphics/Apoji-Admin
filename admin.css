@@ -1038,3 +1038,6 @@ main > .card + .card { margin-top: 14px; }
 .cr-n { font: 700 13px var(--mono, monospace); color: var(--accent); }
 .cr-stack { margin: 6px 0 0; padding: 10px; border-radius: 10px; background: var(--panel2); font: 11.5px/1.5 var(--mono, monospace); white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; }
 .cm-abody { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* 3.9.0: the header says "Apoji Admin" in the markup; Classic HUD keeps the capitals */
+html:not([data-look="observatory"]) header .ttl b { text-transform: uppercase; }

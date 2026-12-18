@@ -1,0 +1,114 @@
+/* Apoji Admin 3.9.0 — the Observatory look (like Nexus '28 and Orrery). On by default; My settings → Look → Classic HUD
+   turns it off. "Admin Observatory" keeps Admin's purple as the main color with gold as the second; with "Use my Nexus theme"
+   the colors come from Nexus (the Mac app's theme), and the stars, fonts and shapes stay. */
+@font-face { font-family: "NX Inter"; font-weight: 400; font-display: swap; src: url(fonts/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "NX Inter"; font-weight: 500; font-display: swap; src: url(fonts/inter-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "NX Inter"; font-weight: 600; font-display: swap; src: url(fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "NX Inter"; font-weight: 700; font-display: swap; src: url(fonts/inter-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "NX Serif"; font-weight: 400; font-display: swap; src: url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "NX Serif"; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "NX Mono"; font-weight: 500; font-display: swap; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2"); }
+
+html[data-look="observatory"] {
+  --starfield: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Ccircle cx='136.0' cy='63.4' r='0.71' fill='%23ffe7b8' fill-opacity='0.21'/%3E%3Ccircle cx='39.5' cy='244.8' r='0.85' fill='%23fff5e1' fill-opacity='0.27'/%3E%3Ccircle cx='182.1' cy='29.3' r='0.40' fill='%23ffe7b8' fill-opacity='0.36'/%3E%3Ccircle cx='52.0' cy='93.8' r='0.70' fill='%23ffe7b8' fill-opacity='0.58'/%3E%3Ccircle cx='245.9' cy='20.8' r='0.47' fill='%23fff5e1' fill-opacity='0.41'/%3E%3Ccircle cx='121.6' cy='60.6' r='0.41' fill='%23fff5e1' fill-opacity='0.31'/%3E%3Ccircle cx='43.3' cy='239.9' r='0.45' fill='%23fff5e1' fill-opacity='0.22'/%3E%3Ccircle cx='237.0' cy='260.0' r='0.62' fill='%23fff5e1' fill-opacity='0.40'/%3E%3Ccircle cx='195.6' cy='387.8' r='0.55' fill='%23fff5e1' fill-opacity='0.28'/%3E%3Ccircle cx='293.6' cy='102.5' r='0.67' fill='%23fff5e1' fill-opacity='0.40'/%3E%3Ccircle cx='306.4' cy='120.9' r='0.89' fill='%23dfe8ff' fill-opacity='0.23'/%3E%3Ccircle cx='69.3' cy='143.7' r='0.86' fill='%23fff5e1' fill-opacity='0.36'/%3E%3Ccircle cx='321.1' cy='240.7' r='0.83' fill='%23fff5e1' fill-opacity='0.31'/%3E%3Ccircle cx='249.6' cy='243.6' r='0.60' fill='%23fff5e1' fill-opacity='0.53'/%3E%3Ccircle cx='199.1' cy='278.9' r='0.38' fill='%23ffe7b8' fill-opacity='0.47'/%3E%3Ccircle cx='417.1' cy='345.2' r='0.51' fill='%23fff5e1' fill-opacity='0.34'/%3E%3Ccircle cx='9.5' cy='193.9' r='0.44' fill='%23fff5e1' fill-opacity='0.23'/%3E%3Ccircle cx='91.6' cy='120.7' r='0.76' fill='%23dfe8ff' fill-opacity='0.35'/%3E%3Ccircle cx='33.8' cy='188.7' r='0.65' fill='%23dfe8ff' fill-opacity='0.55'/%3E%3Ccircle cx='362.9' cy='116.9' r='0.58' fill='%23dfe8ff' fill-opacity='0.33'/%3E%3Ccircle cx='402.2' cy='63.4' r='0.45' fill='%23fff5e1' fill-opacity='0.28'/%3E%3Ccircle cx='5.1' cy='349.1' r='0.45' fill='%23fff5e1' fill-opacity='0.30'/%3E%3Ccircle cx='176.0' cy='155.1' r='0.66' fill='%23ffe7b8' fill-opacity='0.58'/%3E%3Ccircle cx='399.1' cy='275.1' r='0.76' fill='%23ffe7b8' fill-opacity='0.37'/%3E%3Ccircle cx='164.8' cy='167.6' r='0.41' fill='%23fff5e1' fill-opacity='0.45'/%3E%3Ccircle cx='80.1' cy='413.6' r='0.59' fill='%23ffe7b8' fill-opacity='0.23'/%3E%3Ccircle cx='22.1' cy='0.1' r='0.43' fill='%23fff5e1' fill-opacity='0.22'/%3E%3Ccircle cx='257.8' cy='29.5' r='0.46' fill='%23fff5e1' fill-opacity='0.34'/%3E%3Ccircle cx='401.3' cy='253.0' r='0.61' fill='%23dfe8ff' fill-opacity='0.23'/%3E%3Ccircle cx='417.1' cy='195.7' r='0.62' fill='%23fff5e1' fill-opacity='0.22'/%3E%3Ccircle cx='314.9' cy='310.9' r='0.61' fill='%23ffe7b8' fill-opacity='0.47'/%3E%3Ccircle cx='9.7' cy='399.4' r='0.64' fill='%23ffe7b8' fill-opacity='0.24'/%3E%3Ccircle cx='383.9' cy='318.4' r='0.51' fill='%23fff5e1' fill-opacity='0.45'/%3E%3Ccircle cx='292.4' cy='109.7' r='0.55' fill='%23fff5e1' fill-opacity='0.25'/%3E%3Ccircle cx='223.7' cy='327.2' r='0.53' fill='%23fff5e1' fill-opacity='0.27'/%3E%3Ccircle cx='338.6' cy='343.7' r='0.76' fill='%23ffe7b8' fill-opacity='0.28'/%3E%3Ccircle cx='207.0' cy='307.0' r='0.89' fill='%23dfe8ff' fill-opacity='0.51'/%3E%3Ccircle cx='108.9' cy='290.9' r='0.88' fill='%23fff5e1' fill-opacity='0.37'/%3E%3Ccircle cx='401.1' cy='153.1' r='0.47' fill='%23fff5e1' fill-opacity='0.28'/%3E%3Ccircle cx='141.8' cy='202.7' r='0.89' fill='%23fff5e1' fill-opacity='0.44'/%3E%3Ccircle cx='201.4' cy='274.3' r='0.79' fill='%23fff5e1' fill-opacity='0.22'/%3E%3Ccircle cx='382.1' cy='328.6' r='0.76' fill='%23fff5e1' fill-opacity='0.38'/%3E%3Ccircle cx='182.2' cy='267.1' r='0.40' fill='%23dfe8ff' fill-opacity='0.58'/%3E%3Ccircle cx='194.5' cy='312.2' r='0.40' fill='%23fff5e1' fill-opacity='0.25'/%3E%3Ccircle cx='11.6' cy='248.1' r='0.61' fill='%23ffe7b8' fill-opacity='0.46'/%3E%3Ccircle cx='347.1' cy='411.7' r='0.71' fill='%23ffe7b8' fill-opacity='0.33'/%3E%3Ccircle cx='230.3' cy='9.0' r='0.79' fill='%23fff5e1' fill-opacity='0.49'/%3E%3Ccircle cx='221.2' cy='392.1' r='0.59' fill='%23fff5e1' fill-opacity='0.55'/%3E%3Ccircle cx='11.8' cy='89.4' r='0.63' fill='%23fff5e1' fill-opacity='0.50'/%3E%3Ccircle cx='108.9' cy='176.0' r='0.42' fill='%23fff5e1' fill-opacity='0.56'/%3E%3Ccircle cx='377.0' cy='278.2' r='0.80' fill='%23ffe7b8' fill-opacity='0.40'/%3E%3Ccircle cx='54.9' cy='63.8' r='0.63' fill='%23fff5e1' fill-opacity='0.55'/%3E%3Ccircle cx='255.6' cy='325.9' r='0.43' fill='%23ffe7b8' fill-opacity='0.24'/%3E%3Ccircle cx='304.6' cy='233.7' r='0.53' fill='%23ffe7b8' fill-opacity='0.40'/%3E%3Ccircle cx='202.6' cy='326.1' r='0.84' fill='%23fff5e1' fill-opacity='0.20'/%3E%3Ccircle cx='116.3' cy='324.3' r='0.63' fill='%23fff5e1' fill-opacity='0.42'/%3E%3Ccircle cx='186.2' cy='257.3' r='0.63' fill='%23fff5e1' fill-opacity='0.40'/%3E%3Ccircle cx='190.0' cy='224.0' r='0.61' fill='%23ffe7b8' fill-opacity='0.58'/%3E%3Ccircle cx='368.1' cy='395.7' r='0.49' fill='%23fff5e1' fill-opacity='0.41'/%3E%3Ccircle cx='352.8' cy='57.6' r='0.42' fill='%23fff5e1' fill-opacity='0.37'/%3E%3Ccircle cx='281.9' cy='179.9' r='0.47' fill='%23fff5e1' fill-opacity='0.31'/%3E%3Ccircle cx='376.8' cy='64.9' r='0.74' fill='%23fff5e1' fill-opacity='0.46'/%3E%3Ccircle cx='106.3' cy='57.6' r='0.61' fill='%23fff5e1' fill-opacity='0.49'/%3E%3Ccircle cx='167.3' cy='204.6' r='0.89' fill='%23fff5e1' fill-opacity='0.53'/%3E%3Ccircle cx='296.7' cy='417.5' r='0.57' fill='%23fff5e1' fill-opacity='0.36'/%3E%3Ccircle cx='133.8' cy='303.3' r='0.36' fill='%23dfe8ff' fill-opacity='0.41'/%3E%3Ccircle cx='295.3' cy='161.4' r='0.63' fill='%23fff5e1' fill-opacity='0.30'/%3E%3Ccircle cx='47.4' cy='385.8' r='0.48' fill='%23fff5e1' fill-opacity='0.55'/%3E%3Ccircle cx='111.5' cy='16.6' r='0.78' fill='%23fff5e1' fill-opacity='0.29'/%3E%3Ccircle cx='344.3' cy='356.8' r='0.72' fill='%23dfe8ff' fill-opacity='0.58'/%3E%3C/svg%3E");
+  --starfield-bright: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Ccircle cx='135.7' cy='167.9' r='1.35' fill='%23ffe7b8' fill-opacity='0.71'/%3E%3Ccircle cx='256.5' cy='57.0' r='1.28' fill='%23ffe7b8' fill-opacity='0.71'/%3E%3Ccircle cx='237.9' cy='28.2' r='0.98' fill='%23fff5e1' fill-opacity='0.54'/%3E%3Ccircle cx='178.6' cy='118.8' r='1.07' fill='%23fff5e1' fill-opacity='0.83'/%3E%3Ccircle cx='186.9' cy='249.5' r='0.84' fill='%23fff5e1' fill-opacity='0.52'/%3E%3Ccircle cx='179.9' cy='233.4' r='1.00' fill='%23fff5e1' fill-opacity='0.77'/%3E%3Ccircle cx='155.7' cy='192.1' r='1.10' fill='%23dfe8ff' fill-opacity='0.80'/%3E%3Ccircle cx='196.4' cy='122.0' r='1.13' fill='%23fff5e1' fill-opacity='0.92'/%3E%3Ccircle cx='212.3' cy='94.6' r='0.94' fill='%23fff5e1' fill-opacity='0.63'/%3E%3Ccircle cx='168.9' cy='32.4' r='0.86' fill='%23fff5e1' fill-opacity='0.63'/%3E%3Ccircle cx='287.4' cy='254.2' r='0.80' fill='%23fff5e1' fill-opacity='0.59'/%3E%3Ccircle cx='141.0' cy='294.1' r='1.04' fill='%23fff5e1' fill-opacity='0.53'/%3E%3Ccircle cx='233.6' cy='80.9' r='0.85' fill='%23dfe8ff' fill-opacity='0.65'/%3E%3Ccircle cx='227.4' cy='35.4' r='0.95' fill='%23fff5e1' fill-opacity='0.55'/%3E%3C/svg%3E");
+  --accent2: #f0cf8a; --gold: #f0cf8a; --brass: #d4a95f;
+  --sans: "NX Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; --mono: "NX Inter", -apple-system, system-ui, sans-serif;
+  --code: "NX Mono", ui-monospace, "SF Mono", Menlo, monospace; --serif: "NX Serif", "Iowan Old Style", Georgia, serif;
+}
+/* Admin Observatory colors (only when Admin's own theme is used: no inline Nexus colors on <html>) */
+html[data-look="observatory"]:not([style*="--accent"]) {
+  --accent: #a68cff; --rgb: 166,140,255; --bg: #08071a; --panel: rgba(28, 22, 58, .55); --panel2: #171334; --text: #eeeaf8; --muted: #9d97b8; --on-accent: #120a26;
+  --line: rgba(166, 140, 255, .14); --line2: rgba(166, 140, 255, .26);
+}
+html[data-look="observatory"] body { isolation: isolate; font-family: var(--sans); -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse at 85% -10%, rgba(240, 207, 138, .09), transparent 55%), radial-gradient(ellipse at 5% 0%, rgba(var(--rgb), .16), transparent 50%), radial-gradient(ellipse at 50% 120%, rgba(var(--rgb), .08), transparent 60%), var(--bg); background-attachment: fixed; }
+html[data-look="observatory"] body::before, html[data-look="observatory"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+html[data-look="observatory"] body::before { background: var(--starfield-bright) 0 0 / 300px 300px, var(--starfield) 0 0 / 420px 420px; opacity: .85; }
+html[data-look="observatory"] body::after { background: var(--starfield-bright) 150px 90px / 300px 300px; animation: obsTwinkle 7s ease-in-out infinite alternate; }
+@keyframes obsTwinkle { 0% { opacity: .12; } 50% { opacity: .6; } 100% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { html[data-look="observatory"] body::after { animation: none; opacity: .3; } }
+html[data-look="observatory"] code, html[data-look="observatory"] pre, html[data-look="observatory"] kbd { font-family: var(--code); }
+html[data-look="observatory"] button, html[data-look="observatory"] input, html[data-look="observatory"] select, html[data-look="observatory"] textarea { font-family: var(--sans); }
+
+/* header: serif name, Apoji Group line */
+html[data-look="observatory"] header { background: rgba(8, 7, 22, .7); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-bottom-color: var(--line); }
+html[data-look="observatory"] header .ttl b { font: 400 24px/1 var(--serif); letter-spacing: 0; text-transform: none; }
+html[data-look="observatory"] header .ttl b .ttl-portal { display: none; }
+html[data-look="observatory"] header .ttl small { font: 500 11.5px var(--sans); margin-top: 3px; }
+html[data-look="observatory"] .hbtn { border-radius: 99px; border-color: transparent; background: rgba(255, 255, 255, .05); }
+html[data-look="observatory"] .hbtn:hover { background: rgba(var(--rgb), .14); }
+html[data-look="observatory"] .me-chip { border-color: transparent; background: rgba(255, 255, 255, .05); }
+html[data-look="observatory"] .hbtn .n, html[data-look="observatory"] nav .n { background: var(--gold); color: #1a1408; }
+
+/* sidebar */
+html[data-look="observatory"] nav { border-right-color: var(--line); background: rgba(6, 5, 16, .35); }
+html[data-look="observatory"] nav h6 { font: 600 10px var(--sans); letter-spacing: .16em; color: var(--gold); opacity: .85; }
+html[data-look="observatory"] nav button { border-radius: 12px; font: 500 13.5px var(--sans); }
+html[data-look="observatory"] nav button.on { background: rgba(var(--rgb), .16); color: var(--text); box-shadow: inset 2px 0 0 var(--gold); }
+
+/* page text */
+html[data-look="observatory"] h1 { font: 400 34px/1.1 var(--serif); letter-spacing: -.005em; }
+html[data-look="observatory"] h2 { font: 400 22px/1.2 var(--serif); letter-spacing: 0; }
+html[data-look="observatory"] .card h3 { font: 600 14.5px var(--sans); }
+
+/* cards, tiles, tables */
+html[data-look="observatory"] .card, html[data-look="observatory"] .stat { background: var(--panel); border-color: var(--line); border-radius: 18px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html[data-look="observatory"] .stat b { font: 400 34px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+html[data-look="observatory"] .stat.hot b { color: var(--gold); }
+html[data-look="observatory"] button.stat:hover { border-color: rgba(240, 207, 138, .4); }
+html[data-look="observatory"] table th { font: 600 11px var(--sans); letter-spacing: .1em; color: var(--gold); text-transform: uppercase; }
+html[data-look="observatory"] th, html[data-look="observatory"] td { border-bottom-color: var(--line); }
+html[data-look="observatory"] .pill { font: 600 10.5px var(--sans); letter-spacing: .05em; border-radius: 99px; padding: 1px 9px; }
+
+/* buttons: purple outline, gold for the main action */
+html[data-look="observatory"] .btn { border-radius: 99px; border-color: var(--line2); background: rgba(255, 255, 255, .04); color: var(--text); }
+html[data-look="observatory"] .btn:hover { background: rgba(var(--rgb), .14); color: var(--text); }
+html[data-look="observatory"] .btn.primary { background: linear-gradient(180deg, var(--gold), var(--brass)); color: #1a1408; border-color: transparent; font-weight: 600; }
+html[data-look="observatory"] .btn.primary:hover { filter: brightness(1.05); background: linear-gradient(180deg, var(--gold), var(--brass)); color: #1a1408; }
+html[data-look="observatory"] .btn.ghost { background: none; color: var(--accent); }
+html[data-look="observatory"] .btn.danger { color: var(--danger); }
+html[data-look="observatory"] .tabsub button { border-radius: 99px; border-color: transparent; background: rgba(255, 255, 255, .05); }
+html[data-look="observatory"] .tabsub button.on { background: rgba(var(--rgb), .2); color: var(--text); border-color: transparent; box-shadow: inset 0 -2px 0 var(--gold); }
+html[data-look="observatory"] .field { border-radius: 12px; border-color: var(--line2); background: rgba(255, 255, 255, .04); }
+html[data-look="observatory"] .field:focus { border-color: rgba(240, 207, 138, .6); }
+
+/* overlays */
+html[data-look="observatory"] .modal, html[data-look="observatory"] .drawer, html[data-look="observatory"] .toast { background: #0d0b22; border-color: var(--line2); }
+html[data-look="observatory"] .modal { border-radius: 22px; }
+html[data-look="observatory"] .toast { border-radius: 16px; }
+html[data-look="observatory"] .banner { border-radius: 14px; }
+html[data-look="observatory"] .apoji-foot { font: 500 12px var(--sans); color: var(--muted); }
+
+/* ================= Mission control (Dashboard) ================= */
+.mc { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 14px; margin-bottom: 14px; }
+.mc-sky { position: relative; aspect-ratio: 1; border-radius: 24px; background: radial-gradient(circle at 50% 50%, rgba(var(--rgb), .16), transparent 62%), var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.mc-sky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mc-core { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.mc-core b { font: 400 54px/1 var(--serif, Georgia, serif); } .mc-core span { font: 600 10.5px var(--sans, system-ui); letter-spacing: .16em; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+.mc-core em { font-style: normal; font: 500 12px var(--sans, system-ui); margin-top: 8px; color: var(--ok, #5fe0a6); } .mc-core em.warn { color: var(--gold, #f0cf8a); } .mc-core em.bad { color: var(--danger); }
+.mc-planet { cursor: pointer; } .mc-planet text { font: 600 11px system-ui; fill: #1a1408; }
+.mc-side { display: grid; gap: 10px; align-content: start; }
+.mc-head { display: flex; align-items: baseline; gap: 10px; }
+.mc-head h2 { margin: 0; font: 400 30px/1.1 var(--serif, Georgia); } .mc-head small { color: var(--muted); }
+.mc-q { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.mc-q button { text-align: left; border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 12px 14px; cursor: pointer; display: grid; gap: 2px; color: var(--text); }
+.mc-q button:hover { border-color: rgba(240, 207, 138, .45); }
+.mc-q button b { font: 400 30px/1 var(--serif, Georgia); } .mc-q button span { font-size: 12.5px; color: var(--muted); }
+.mc-q button.hot b { color: var(--gold, #ffd36b); } .mc-q button i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--c); }
+.mc-digest { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 12px 14px; }
+.mc-digest h3 { margin: 0 0 6px; font: 600 11px var(--sans, system-ui); letter-spacing: .14em; color: var(--gold, #ffd36b); text-transform: uppercase; }
+.mc-digest ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; } .mc-digest li b { color: var(--text); }
+@media (max-width: 900px) { .mc { grid-template-columns: 1fr; } .mc-sky { max-width: 360px; margin: 0 auto; width: 100%; } }
+
+/* ================= Knowledge page ================= */
+.kn-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kn-row { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; }
+.kn-row .kn-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.kn-row .kn-text { white-space: pre-wrap; margin: 8px 0; font-size: 14px; }
+.kn-row .kn-was { color: var(--danger); text-decoration: line-through; opacity: .8; }
+.kn-row .kn-is { color: var(--ok, #5fe0a6); }
+.kn-edit { display: grid; gap: 8px; margin-top: 8px; }
+.kn-edit textarea { min-height: 90px; resize: vertical; }
+.kn-scope { font: 600 10.5px var(--sans, system-ui); letter-spacing: .06em; padding: 1px 8px; border-radius: 99px; background: rgba(var(--rgb), .14); color: var(--accent); }
+.kn-priv { font-size: 12.5px; color: var(--muted); border: 1px dashed var(--line2); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; }

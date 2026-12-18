@@ -23,7 +23,7 @@ ok('◆ Nexus room uses team chat rows, avatars, times and the compose box');
 
 const pages = read('pages.js');
 assert.ok(pages.includes('id="fNew"') && pages.includes("channel: 'portal'") && pages.includes("source: 'web'"), 'new report');
-assert.ok(read('index.html').includes('APOJI ADMIN <span class="ttl-portal">PORTAL</span>'));
+assert.ok(/apoji admin <span class="ttl-portal">portal<\/span>/i.test(read('index.html')));
 ok('＋ New report on Feedback & bugs; "APOJI ADMIN PORTAL" header');
 
 const aw = read('electron/awake.js'), dim = read('electron/dimmer.js'), hub = read('electron/hub.js'), core = read('electron/hub-core.js');

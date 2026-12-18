@@ -79,6 +79,11 @@
     document.querySelector('meta[name="theme-color"]').content = '#0a0817';
     window.apojiDesktop?.titleBar?.('#0a0817', '#e8e6f5');   // 3.5.1: Windows' minimize / maximize / close match the theme
   }
+  // 3.9.0: the Observatory look (default) or Classic HUD; Admin's own theme is "Admin Observatory" or "Admin Purple"
+  const lookNow = () => store.get('look', 'observatory') === 'classic' ? 'classic' : 'observatory';
+  function setLook(v) { store.set('look', v === 'classic' ? 'classic' : 'observatory'); document.documentElement.dataset.look = lookNow(); }
+  const adminThemeName = () => lookNow() === 'classic' ? 'Admin Purple' : 'Admin Observatory';
+  document.documentElement.dataset.look = lookNow();
   function setThemeMode(m) { store.set('themeMode', m === 'admin' ? 'admin' : 'nexus'); if (m === 'admin') clearTheme(); else applyTheme(store.get('theme', null)); }
   function applyTheme(t) {
     if (!t || !HEX.test(t.accent || '') || !HEX.test(t.bg || '')) return;
@@ -236,7 +241,7 @@
     ['INBOX', [['access', '🔑', 'Access requests', 'access'], ['requests', '🧪', 'Beta requests', 'requests'], ['feedback', '📮', 'Feedback & bugs', 'feedback'], ['reports', '🚩', 'Reports', 'reports']]],
     ['PEOPLE & CONTENT', [['users', '👤', 'Users'], ['moderation', '🛡', 'Moderation'], ['profiles', '🖼', 'Profiles & frames'], ['perms', '🔐', 'Admin access', 'perms']]],
     ['APP CONTROL', [['flags', '⚑', 'Feature flags'], ['home', '⌂', 'Nexus at Home'], ['beta', 'β', 'Beta'], ['testing', '🧪', 'Testing'], ['prompts', '✍', 'Agent Settings'], ['news', '📰', 'News'], ['newscomments', '💬', 'News comments'], ['siteai', '✦', 'AI assistants'], ['crashes', '⚠', 'Crash reports'], ['announce', '📣', 'Announcements'], ['broadcast', '📡', 'Broadcasts'], ['maint', '🛠', 'Maintenance'], ['status', '🟢', 'Status page'], ['schedules', '⏰', 'Schedules']]],
-    ['INSIGHTS', [['health', '🩺', 'Health', 'health'], ['releases', '🚀', 'Releases'], ['axiom', '🔺', 'Axiom (Apex)', 'cage'], ['training', '🧠', 'Training'], ['freeapi', '📊', 'API usage'], ['replays', '👁', 'Session replays'], ['activity', '🔥', 'Admin activity'], ['audit', '📜', 'Audit log']]],
+    ['INSIGHTS', [['health', '🩺', 'Health', 'health'], ['releases', '🚀', 'Releases'], ['axiom', '🔺', 'Axiom (Apex)', 'cage'], ['training', '🧠', 'Training'], ['knowledge', '📚', 'Knowledge', 'knowledge'], ['freeapi', '📊', 'API usage'], ['replays', '👁', 'Session replays'], ['activity', '🔥', 'Admin activity'], ['audit', '📜', 'Audit log']]],
     ['MONEY', [['mexel', '🧾', 'Mexel']]],
     ['STAFF', [['shifts', '🗓', 'Shifts'], ['employees', '👥', 'Employees']]],
     ['', [['hub', '🖥', HUB_LABEL, 'hub'], ['terms', '⚖', 'Terms'], ['me', '⚙︎', 'My settings']]]
@@ -466,7 +471,7 @@
   const NX = window.NX = { setThemeMode, themeMode, profiles: PROF, refreshProfile: id => { PROF.delete(id); wantProfile(id); },
     sb, $, esc, when, flushOutbox, ago, store, rpc, needSql, toast, notify, av, nameOf, colorOf, presence, presText, markSeen, appLive, repaintPresence, myStatus, PRES, adminById, applyTheme,
     main, labelTables, drawer, modal, ask, levelLabel, levelPill, closeOverlays, go, shell, paintHeader, updateTitle, on, emit, refreshCounts, savePrefs, loadAdmins, chime, start, SB_URL,
-    pages: {}, WIN: IS_WIN, pc, VERSION: '3.8.1',
+    pages: {}, WIN: IS_WIN, pc, VERSION: '3.9.0', lookNow, setLook, adminThemeName,
     A: { user: null, session: null, level: '', tab: 'dashboard', arg: null, admins: [], me: null, profile: {}, live: false, idle: false,
       counts: { chat: 0, requests: 0, feedback: 0, reports: 0, inbox: 0, tasks: 0, access: 0 },
       manage: false,

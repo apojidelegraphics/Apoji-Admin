@@ -176,6 +176,22 @@ Run `supabase/nexus-v3.8.sql` from the Nexus repo (Supabase → SQL Editor). The
 - **Team chat:** typing indicator switches in My settings, Save image on every picture, and the header fits on phones.
 - **Keep awake, rebuilt:** Off / Awake / Awake + screen on, for a set time, the battery level it stops at, what's really keeping the computer awake, and ↺ Reset.
 
+## 3.9.0
+
+With Nexus '28 4.9.3. Run `supabase/apoji-admin-3.9.sql` in the Nexus Supabase project (feature flags and release plans).
+
+- **The Observatory look**, like Nexus '28 and Orrery: stars, Instrument Serif headings, Inter text, glass cards. It's the
+  default; My settings → Look → Classic HUD brings back the look from before. Admin's own theme is **Admin Observatory**
+  (purple with gold) or **Admin Purple** (Classic HUD); "Nexus" still uses the theme you picked in Nexus.
+- **📚 Knowledge** (Insights): the Teach Nexus queue (approve, edit and approve, reject with a reason, merge into a lesson),
+  lessons (search, edit, which agents use them, retire, times used), **Import Nexus docs** (the guide becomes lessons) and
+  counts against Convex's free tier. Personal knowledge items never show: Convex has no admin function for them.
+- **Mission control** at the top of the Dashboard: the people using Nexus now in the middle, your queues as planets.
+- Feature flags for **Always On, Obsidian, Hermes Agent, the knowledge base choice and Hindsight**, and a **Knowledge base**
+  maintenance switch (Nexus 4.9.3 listens to them).
+- Apoji Group names: Apoji Admin by Apoji Delegraphics, models by Apoji Minds, accounts on Apoji Cloud.
+- Shared files from Nexus 4.9.2 (cosmetics: "Nexus Observatory" / "Nexus Green").
+
 ## 3.8.1
 
 With Nexus '28 4.8.0. Run `nexus-v4.8.0.sql` (Nexus repo) in the Nexus Supabase project so the new skins can be bought.

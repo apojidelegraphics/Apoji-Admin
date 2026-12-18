@@ -4,3 +4,8 @@ Profile fonts used by Nexus '28 / N28C / Apoji Admin. All under the SIL Open Fon
 - nxp-rounded.woff2: Nunito (Vernon Adams, Cyreal)
 - nxp-display.woff2: Oswald (Vernon Adams, Kalapi Gajjar, Cyreal)
 Files from Fontsource (https://fontsource.org). License: https://openfontlicense.org
+
+Observatory look (4.9.0), also SIL Open Font License 1.1:
+- inter-latin-*.woff2: Inter (Rasmus Andersson)
+- instrument-serif-latin-*.woff2: Instrument Serif (Jordan Egstad, Instrument)
+- jetbrains-mono-latin-500-normal.woff2: JetBrains Mono (JetBrains)
